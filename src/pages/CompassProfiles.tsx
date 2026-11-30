@@ -1,0 +1,7 @@
+import { Plus } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { Button } from '@/components/ui/button'
+import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
+import { useCompassProfilesBySchool } from '@/hooks/compass/use-compass-profiles'
+import CompassProfilesListContent from '@/components/features/compass/CompassProfilesListContent'
+import { compassProfilesPath } from '@/components/features/compass/compassFormUtils'
