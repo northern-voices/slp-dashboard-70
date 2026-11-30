@@ -213,11 +213,13 @@ export interface CompassProfileWithItems extends CompassProfile {
   action_items: CompassActionItem[]
 }
 
-// The lighter row used for the list on the student page
+// The lighter row used by the profile lists (sidebar page and student page)
 export type CompassProfileSummary = Pick<
   CompassProfile,
   | 'id'
   | 'student_id'
+  | 'school_id'
+  | 'student_name'
   | 'date_of_evaluation'
   | 'report_date'
   | 'clinician_name'
