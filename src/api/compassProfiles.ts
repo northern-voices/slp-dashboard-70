@@ -15,7 +15,7 @@ import {
 } from '@/types/compass'
 
 const PROFILE_SUMMARY_SELECT =
-  'id, student_id, date_of_evaluation, report_date, clinician_name, created_by, created_at, updated_at'
+  'id, student_id, school_id, student_name, date_of_evaluation, report_date, clinician_name, created_by, created_at, updated_at'
 
 const PROFILE_WITH_ITEMS_SELECT = `
     *,
@@ -61,6 +61,18 @@ export const compassProfilesApi = {
       .eq('student_id', studentId)
       .order('date_of_evaluation', { ascending: false, nullsFirst: false })
       .order('created_at', { ascending: false })
+
+    if (error) throw error
+
+    return data ?? []
+  },
+
+  getProfilesBySchool: async (schoolId: string): Promise<CompassProfileSummary[]> => {
+    const { data, error } = await supabase
+      .from('compass_student_communication_profiles')
+      .select(PROFILE_SUMMARY_SELECT)
+      .eq('school_id', schoolId)
+      .order('updated_at', { ascending: false })
 
     if (error) throw error
 
