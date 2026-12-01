@@ -126,7 +126,7 @@ export const getNavigationGroups = (
       skeleton: CaseloadSkeleton,
     },
     {
-      title: 'COMPASS Profiles',
+      title: 'Compass Profiles',
       url: useSchoolRoutes ? `/school/${currentSchool.id}/compass-profiles` : '/compass-profiles',
       icon: Compass,
       isActive:
@@ -159,7 +159,7 @@ export const getNavigationGroups = (
   ].filter(
     item =>
       !(userRole === 'hearing_technician' && item.title === 'Speech Screenings') &&
-      !(userRole === 'hearing_technician' && item.title === 'COMPASS Profiles') &&
+      !(userRole === 'hearing_technician' && item.title === 'Compass Profiles') &&
       !(userRole === 'slp' && item.title === 'Hearing Screenings')
   )
 
