@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
@@ -17,27 +17,23 @@ const CompassProfile = () => {
   if (!profileId) return null
 
   return (
-    <div className='w-full min-h-screen overflow-hidden'>
-      <div className='pb-8 space-y-6 sm:space-y-8'>
-        <div className='flex items-center gap-4 px-1 sm:px-0'>
-          <Button
-            variant='outline'
-            size='sm'
-            onClick={() => navigate(-1)}
-            className='flex items-center gap-2'>
-            <ArrowLeft className='w-4 h-4' />
-            Back
-          </Button>
-        </div>
-
-        <div className='w-full max-w-5xl'>
-          <CompassProfileBuilder
-            profileId={profileId}
-            onDeleted={() => navigate(compassProfilesPath(currentSchool?.id), { replace: true })}
-          />
-        </div>
+    <main className='flex-1 p-4 md:p-6 lg:p-8'>
+      <div className='mb-4'>
+        <Button
+          variant='ghost'
+          size='sm'
+          onClick={() => navigate(-1)}
+          className='px-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100'>
+          <ChevronLeft className='w-4 h-4 mr-1' />
+          Back
+        </Button>
       </div>
-    </div>
+
+      <CompassProfileBuilder
+        profileId={profileId}
+        onDeleted={() => navigate(compassProfilesPath(currentSchool?.id), { replace: true })}
+      />
+    </main>
   )
 }
 
