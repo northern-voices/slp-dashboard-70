@@ -113,7 +113,9 @@ const CompassProfileBuilder = ({ profileId, onDeleted }: CompassProfileBuilderPr
             COMPASS · Student Communication Profile
           </p>
           <h1 className='text-2xl font-semibold'>{profile.student_name || 'Student'}</h1>
-          <p className='flex items-center gap-1.5 mt-1 text-sm text-muted-foreground' aria-live='polite'>
+          <p
+            className='flex items-center gap-1.5 mt-1 text-sm text-muted-foreground'
+            aria-live='polite'>
             {isSaving ? (
               <>
                 <Loader2 className='w-3.5 h-3.5 animate-spin' />
