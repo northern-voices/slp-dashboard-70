@@ -9,6 +9,7 @@
 --   3. create_compass_profile_goals_and_action_items
 --   4. add_compass_updated_at_triggers
 --   5. add_compass_rls_policies
+--   6. add_compass_goal_title (applied 2026-12-01)
 --
 -- Do NOT run this file again: the CREATE statements will fail because
 -- the objects already exist. Change the schema with a new migration.
@@ -284,3 +285,18 @@ create policy "Org members can manage COMPASS action items via their profile"
     exists (select 1 from public.compass_student_communication_profiles p
             where p.id = compass_profile_action_items.profile_id)
   );
+
+
+-- ---------------------------------------------------------------------
+-- 6. add_compass_goal_title (applied 2026-12-01)
+--    The sample report prints a short title above each goal
+--    ("Goal 01 · Communicating needs & choices")
+-- ---------------------------------------------------------------------
+alter table public.compass_profile_goals
+  add column title text not null default '';
+
+comment on column public.compass_profile_goals.title is
+  'Short goal title shown on the report, e.g. "Communicating needs & choices". objective holds the full goal.';
+
+comment on column public.compass_profile_goals.notes is
+  'Private SLP notes about the goal. Never printed on the report.';
