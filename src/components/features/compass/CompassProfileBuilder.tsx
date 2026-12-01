@@ -82,7 +82,7 @@ const CompassProfileBuilder = ({ profileId, onDeleted }: CompassProfileBuilderPr
   }
 
   if (error || !profile) {
-    return <p className='text-gray-600'>COMPASS profile not found.</p>
+    return <p className='text-gray-600'>Compass profile not found.</p>
   }
 
   const save = (patch: CompassProfileUpdate) => {
@@ -92,7 +92,7 @@ const CompassProfileBuilder = ({ profileId, onDeleted }: CompassProfileBuilderPr
   const handleDelete = () => {
     deleteProfile.mutate(profile.id, {
       onSuccess: () => {
-        toast({ title: 'COMPASS profile deleted' })
+        toast({ title: 'Compass profile deleted' })
         onDeleted()
       },
       onError: deleteError => {
@@ -110,7 +110,7 @@ const CompassProfileBuilder = ({ profileId, onDeleted }: CompassProfileBuilderPr
       <div className='flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between'>
         <div>
           <p className='text-xs font-semibold tracking-wider uppercase text-primary'>
-            COMPASS · Student Communication Profile
+            Compass · Student Communication Profile
           </p>
           <h1 className='text-2xl font-semibold'>{profile.student_name || 'Student'}</h1>
           <p
@@ -140,7 +140,7 @@ const CompassProfileBuilder = ({ profileId, onDeleted }: CompassProfileBuilderPr
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Delete this COMPASS profile?</AlertDialogTitle>
+                <AlertDialogTitle>Delete this Compass profile?</AlertDialogTitle>
                 <AlertDialogDescription>
                   This will permanently delete this profile, including its goals and action items.
                   This action cannot be undone.
