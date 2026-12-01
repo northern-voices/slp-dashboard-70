@@ -6,6 +6,7 @@ import {
   type CommunicationFunction,
   type CommunicationFunctionEntry,
   type CommunicationFunctions,
+  type CommunicationModeEntry,
   type CommunicationMode,
   type CommunicationModes,
 } from '@/types/compass'
@@ -21,19 +22,22 @@ interface EditorProps<T> {
 
 // ── B02 · HOW I currently communicate ────────────────────────
 
-const CommunicationModesEditor = ({ idPrefix, value, onChange }: EditorProps<CommunicationModes>) => {
-  const toggleMode = (mode: CommunicationMode, checked: boolean) => {
-    const selected = value.selected.filter(selectedMode => selectedMode !== mode)
-    onChange({ ...value, selected: checked ? [...selected, mode] : selected })
+const CommunicationModesEditor = ({
+  idPrefix,
+  value,
+  onChange,
+}: EditorProps<CommunicationModes>) => {
+  const updateEntry = (mode: CommunicationMode, patch: Partial<CommunicationModeEntry>) => {
+    const entry = value[mode] ?? { checked: false, notes: '' }
+    onChange({ ...value, [mode]: { ...entry, ...patch } })
   }
 
   return (
     <div className='space-y-2'>
       {COMMUNICATION_MODE_OPTIONS.map(option => {
         const id = `${idPrefix}-${option.value}`
-        const isChecked = value.selected.includes(option.value)
-        const textKey =
-          option.value === 'aac' ? 'aac_text' : option.value === 'other' ? 'other_text' : null
+        const entry = value[option.value]
+        const isChecked = entry?.checked ?? false
 
         return (
           <div key={option.value} className='space-y-1.5'>
@@ -42,20 +46,36 @@ const CommunicationModesEditor = ({ idPrefix, value, onChange }: EditorProps<Com
                 id={id}
                 className='bg-white'
                 checked={isChecked}
-                onCheckedChange={checked => toggleMode(option.value, checked === true)}
+                onCheckedChange={checked =>
+                  updateEntry(option.value, { checked: checked === true })
+                }
               />
               <Label htmlFor={id} className='font-normal'>
                 {option.label}
               </Label>
             </div>
-            {textKey && isChecked && (
-              <div className='pl-6'>
+            {isChecked && (
+              <div className='pl-6 space-y-1.5'>
+                {option.value === 'other' && (
+                  <AutosaveInput
+                    aria-label='Other: which communication method'
+                    className='bg-white'
+                    placeholder='Other: which method?'
+                    value={value.other_label}
+                    onSave={text => onChange({ ...value, other_label: text })}
+                  />
+                )}
+
                 <AutosaveInput
-                  aria-label={`${option.label} details`}
+                  aria-label={`${option.label}: how I use it`}
                   className='bg-white'
-                  placeholder={option.value === 'aac' ? 'Which AAC system or tools?' : 'Describe'}
-                  value={value[textKey]}
-                  onSave={text => onChange({ ...value, [textKey]: text })}
+                  placeholder={
+                    option.value === 'aac'
+                      ? 'Which AAC system or tools, and how I use them'
+                      : 'How I use it'
+                  }
+                  value={entry?.notes}
+                  onSave={text => updateEntry(option.value, { notes: text })}
                 />
               </div>
             )}
@@ -92,7 +112,9 @@ const CommunicationFunctionsEditor = ({
                 id={id}
                 className='bg-white'
                 checked={isChecked}
-                onCheckedChange={checked => updateEntry(option.value, { checked: checked === true })}
+                onCheckedChange={checked =>
+                  updateEntry(option.value, { checked: checked === true })
+                }
               />
               <Label htmlFor={id} className='font-normal'>
                 {option.label}
@@ -130,7 +152,7 @@ const CompassCommunicationSections = ({ profile, save }: CompassSectionEditorPro
     <CompassSection
       code='B02 · How I currently communicate'
       title='How I Currently Communicate'
-      description='Select as many as apply. Boxes that are not selected are left off the report.'>
+      description='Check each method and describe how it is used. Boxes that are not selected are left off the report.'>
       <PrivateReportColumns
         privateContent={
           <CommunicationModesEditor
