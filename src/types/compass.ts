@@ -72,11 +72,15 @@ export interface Priority {
   identified_by: string
 }
 
-// B · 02 How I currently communicate (stored once for private, once for report)
-export interface CommunicationModes {
-  selected: CommunicationMode[]
-  aac_text: string
-  other_text: string
+// B · 02 How I currently communicate (stored once for private, once for report):
+// each method has a checkbox and its own "how I use it" notes
+export interface CommunicationModeEntry {
+  checked: boolean
+  notes: string
+}
+
+export type CommunicationModes = Partial<Record<CommunicationMode, CommunicationModeEntry>> & {
+  other_label?: string
 }
 
 // B · 02 What I currently communicate: each function has a checkbox and its own notes
@@ -118,12 +122,6 @@ export const emptySupportTeamMember = (): SupportTeamMember => ({
 export const emptyPriority = (): Priority => ({
   text: '',
   identified_by: '',
-})
-
-export const emptyCommunicationModes = (): CommunicationModes => ({
-  selected: [],
-  aac_text: '',
-  other_text: '',
 })
 
 // ── Database rows ────────────────────────────────────────────
