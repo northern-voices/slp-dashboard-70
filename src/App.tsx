@@ -59,6 +59,9 @@ import EmailOtpChallenge from './pages/auth/EmailOtpChallenge'
 import RoleGuard from './components/auth/RoleGuard'
 import Consent from './pages/Consent'
 import Documents from './pages/Documents'
+import CompassProfiles from './pages/CompassProfiles'
+import CompassProfileNew from './pages/CompassProfileNew'
+import CompassProfile from './pages/CompassProfile'
 
 const ClockSkewBanner = () => {
   const { clockSkewMinutes } = useAuth()
@@ -70,8 +73,8 @@ const ClockSkewBanner = () => {
   return (
     <div className='fixed top-0 left-0 right-0 z-[100] bg-amber-500 text-amber-950 text-sm font-medium text-center py-2 px-4'>
       Your computer's clock looks like it's set about {Math.abs(clockSkewMinutes)} minute
-      {Math.abs(clockSkewMinutes) === 1 ? '' : 's'} {direction} the real time. This can cause you
-      to be signed out unexpectedly — please check your device's date & time settings.
+      {Math.abs(clockSkewMinutes) === 1 ? '' : 's'} {direction} the real time. This can cause you to
+      be signed out unexpectedly — please check your device's date & time settings.
     </div>
   )
 }
@@ -382,6 +385,49 @@ const App = () => (
                     element={
                       <SchoolRouter>
                         <Consent />
+                      </SchoolRouter>
+                    }
+                  />
+
+                  {/* COMPASS Profiles */}
+                  <Route path='/compass-profiles' element={<SchoolRouter>{null}</SchoolRouter>} />
+                  <Route
+                    path='/school/:schoolId/compass-profiles'
+                    element={
+                      <SchoolRouter>
+                        <RoleGuard allowedRoles={['admin', 'super_admin', 'slp']}>
+                          <CompassProfiles />
+                        </RoleGuard>
+                      </SchoolRouter>
+                    }
+                  />
+
+                  <Route
+                    path='/compass-profiles/new'
+                    element={<SchoolRouter>{null}</SchoolRouter>}
+                  />
+                  <Route
+                    path='/school/:schoolId/compass-profiles/new'
+                    element={
+                      <SchoolRouter>
+                        <RoleGuard allowedRoles={['admin', 'super_admin', 'slp']}>
+                          <CompassProfileNew />
+                        </RoleGuard>
+                      </SchoolRouter>
+                    }
+                  />
+
+                  <Route
+                    path='/compass-profiles/:profileId'
+                    element={<SchoolRouter>{null}</SchoolRouter>}
+                  />
+                  <Route
+                    path='/school/:schoolId/compass-profiles/:profileId'
+                    element={
+                      <SchoolRouter>
+                        <RoleGuard allowedRoles={['admin', 'super_admin', 'slp']}>
+                          <CompassProfile />
+                        </RoleGuard>
                       </SchoolRouter>
                     }
                   />
