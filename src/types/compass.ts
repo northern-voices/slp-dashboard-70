@@ -186,6 +186,7 @@ export interface CompassProfile {
 export interface CompassGoal {
   id: string
   profile_id: string
+  title: string
   objective: string
   notes: string | null
   sort_order: number
@@ -246,7 +247,9 @@ export type CompassProfileUpdate = Partial<
   >
 >
 
-export type CompassGoalUpdate = Partial<Pick<CompassGoal, 'objective' | 'notes' | 'sort_order'>>
+export type CompassGoalUpdate = Partial<
+  Pick<CompassGoal, 'title' | 'objective' | 'notes' | 'sort_order'>
+>
 
 export type CompassActionItemUpdate = Partial<
   Pick<CompassActionItem, 'description' | 'assigned_to' | 'status' | 'sort_order'>
