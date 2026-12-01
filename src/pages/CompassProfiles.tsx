@@ -12,29 +12,27 @@ const CompassProfiles = () => {
   const { data: profiles = [], isLoading } = useCompassProfilesBySchool(currentSchool?.id)
 
   return (
-    <div className='w-full min-h-screen overflow-hidden'>
-      <div className='pb-8 space-y-6 sm:space-y-8'>
-        <div className='flex flex-col gap-4 px-1 sm:flex-row sm:items-center sm:justify-between sm:px-0'>
-          <div className='space-y-1 sm:space-y-2'>
-            <h1 className='text-xl font-semibold text-gray-900 sm:text-2xl lg:text-3xl'>
-              Compass Profiles
-            </h1>
-            <p className='text-sm text-gray-600 sm:text-base'>
-              Student communication profiles for {currentSchool?.name ?? 'this school'}
-            </p>
-          </div>
-
-          <Button onClick={() => navigate(compassProfilesPath(currentSchool?.id, '/new'))}>
-            <Plus className='w-4 h-4 mr-2' />
-            New Compass Profile
-          </Button>
+    <main className='flex-1 p-4 md:p-6 lg:p-8'>
+      <div className='flex flex-col gap-4 mb-6 sm:flex-row sm:items-start sm:justify-between'>
+        <div className='space-y-1'>
+          <h1 className='text-2xl font-semibold text-gray-900'>Compass Profiles</h1>
+          <p className='text-gray-600'>
+            Student communication profiles for {currentSchool?.name ?? 'this school'}
+          </p>
         </div>
 
-        <div className='w-full max-w-full'>
+        <Button onClick={() => navigate(compassProfilesPath(currentSchool?.id, '/new'))}>
+          <Plus className='w-4 h-4 mr-2' />
+          New Compass Profile
+        </Button>
+      </div>
+
+      <div className='bg-white border border-gray-200 rounded-lg shadow-sm'>
+        <div className='p-6'>
           <CompassProfilesListContent profiles={profiles} isLoading={isLoading} />
         </div>
       </div>
-    </div>
+    </main>
   )
 }
 
