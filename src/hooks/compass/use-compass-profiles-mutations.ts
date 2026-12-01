@@ -22,8 +22,6 @@ const updateCachedProfile = (
   )
 }
 
-// Refreshes the two list views a profile appears in. Never the profile itself (byId):
-// that would refetch the open form mid-edit.
 const invalidateProfileLists = (
   queryClient: QueryClient,
   profile: Pick<CompassProfile, 'student_id' | 'school_id'>
@@ -42,7 +40,7 @@ export const useCreateCompassProfile = () => {
       invalidateProfileLists(queryClient, profile)
     },
     onError: error => {
-      console.error('Failed to create COMPASS profile:', error)
+      console.error('Failed to create Compass profile:', error)
     },
   })
 }
@@ -52,15 +50,12 @@ export const useUpdateCompassProfile = () => {
 
   return useMutation<CompassProfile, Error, { id: string; patch: CompassProfileUpdate }>({
     mutationFn: ({ id, patch }) => compassProfilesApi.updateProfile(id, patch),
-    // Optimistic: apply the patch to the cache before the request goes out, so the next
-    // edit (e.g. a second checkbox clicked quickly) builds on this one instead of on stale data.
+
     onMutate: async ({ id, patch }) => {
       await queryClient.cancelQueries({ queryKey: compassProfileKeys.byId(id) })
       updateCachedProfile(queryClient, id, current => ({ ...current, ...patch }))
     },
     onSuccess: saved => {
-      // The cache already holds the saved values; only take the new updated_at. Merging the
-      // whole row could briefly undo a newer edit whose request is still in flight.
       updateCachedProfile(queryClient, saved.id, current => ({
         ...current,
         updated_at: saved.updated_at,
@@ -68,8 +63,8 @@ export const useUpdateCompassProfile = () => {
       invalidateProfileLists(queryClient, saved)
     },
     onError: (error, { id }) => {
-      console.error('Failed to save COMPASS profile:', error)
-      // The optimistic value never reached the database: reload the real profile
+      console.error('Failed to save Compass profile:', error)
+
       queryClient.invalidateQueries({ queryKey: compassProfileKeys.byId(id) })
     },
   })
@@ -85,12 +80,10 @@ export const useDeleteCompassProfile = () => {
       queryClient.invalidateQueries({ queryKey: compassProfileKeys.all })
     },
     onError: error => {
-      console.error('Failed to delete COMPASS profile:', error)
+      console.error('Failed to delete Compass profile:', error)
     },
   })
 }
-
-// ── Goals (D · My communication goals) ──────────────────
 
 export const useAddCompassGoal = () => {
   const queryClient = useQueryClient()
@@ -104,7 +97,7 @@ export const useAddCompassGoal = () => {
       }))
     },
     onError: error => {
-      console.error('Failed to add COMPASS goal:', error)
+      console.error('Failed to add Compass goal:', error)
     },
   })
 }
@@ -118,7 +111,7 @@ export const useUpdateCompassGoal = () => {
     { id: string; profileId: string; patch: CompassGoalUpdate }
   >({
     mutationFn: ({ id, patch }) => compassProfilesApi.updateGoal(id, patch),
-    // Optimistic, like the profile update: the screen shows the change straight away
+
     onMutate: async ({ id, profileId, patch }) => {
       await queryClient.cancelQueries({ queryKey: compassProfileKeys.byId(profileId) })
       updateCachedProfile(queryClient, profileId, current => ({
@@ -135,7 +128,7 @@ export const useUpdateCompassGoal = () => {
       }))
     },
     onError: (error, { profileId }) => {
-      console.error('Failed to save COMPASS goal:', error)
+      console.error('Failed to save Compass goal:', error)
       queryClient.invalidateQueries({ queryKey: compassProfileKeys.byId(profileId) })
     },
   })
@@ -153,12 +146,10 @@ export const useDeleteCompassGoal = () => {
       }))
     },
     onError: error => {
-      console.error('Failed to delete COMPASS goal:', error)
+      console.error('Failed to delete Compass goal:', error)
     },
   })
 }
-
-// ── Action items (D · Action items & next steps) ────────
 
 export const useAddCompassActionItem = () => {
   const queryClient = useQueryClient()
@@ -173,7 +164,7 @@ export const useAddCompassActionItem = () => {
       }))
     },
     onError: error => {
-      console.error('Failed to add COMPASS action item:', error)
+      console.error('Failed to add Compass action item:', error)
     },
   })
 }
@@ -187,7 +178,7 @@ export const useUpdateCompassActionItem = () => {
     { id: string; profileId: string; patch: CompassActionItemUpdate }
   >({
     mutationFn: ({ id, patch }) => compassProfilesApi.updateActionItem(id, patch),
-    // Optimistic, so a status picked from the dropdown doesn't flick back while saving
+
     onMutate: async ({ id, profileId, patch }) => {
       await queryClient.cancelQueries({ queryKey: compassProfileKeys.byId(profileId) })
       updateCachedProfile(queryClient, profileId, current => ({
@@ -206,7 +197,7 @@ export const useUpdateCompassActionItem = () => {
       }))
     },
     onError: (error, { profileId }) => {
-      console.error('Failed to save COMPASS action item:', error)
+      console.error('Failed to save Compass action item:', error)
       queryClient.invalidateQueries({ queryKey: compassProfileKeys.byId(profileId) })
     },
   })
@@ -224,7 +215,7 @@ export const useDeleteCompassActionItem = () => {
       }))
     },
     onError: error => {
-      console.error('Failed to delete COMPASS action item:', error)
+      console.error('Failed to delete Compass action item:', error)
     },
   })
 }
