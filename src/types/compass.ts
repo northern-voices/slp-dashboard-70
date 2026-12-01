@@ -1,4 +1,4 @@
-// COMPASS Student Communication Profile types.
+// Compass Student Communication Profile types.
 // Each option's `value` is the slug stored in the database (jsonb);
 // its `label` is what the form and the generated report display.
 
