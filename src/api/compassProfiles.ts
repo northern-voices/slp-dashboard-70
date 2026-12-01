@@ -1,8 +1,6 @@
 import { supabase } from '@/lib/supabase'
 import { dateUtils } from '@/utils/dateUtils'
 import {
-  emptyCommunicationModes,
-  type CommunicationModes,
   type CompassActionItem,
   type CompassActionItemUpdate,
   type CompassGoal,
@@ -34,21 +32,8 @@ export const nextSortOrder = (items: { sort_order: number }[]): number => {
   return max + 1
 }
 
-const normalizeModes = (
-  value: Partial<CommunicationModes> | null | undefined
-): CommunicationModes => ({
-  ...emptyCommunicationModes(),
-  ...value,
-})
-
-const normalizeProfile = <T extends CompassProfile>(raw: T): T => ({
-  ...raw,
-  communication_modes_private: normalizeModes(raw.communication_modes_private),
-  communication_modes_report: normalizeModes(raw.communication_modes_report),
-})
-
 const normalizeProfileWithItems = (raw: CompassProfileWithItems): CompassProfileWithItems => ({
-  ...normalizeProfile(raw),
+  ...raw,
   goals: [...raw.goals].sort(bySortOrder),
   action_items: [...raw.action_items].sort(bySortOrder),
 })
@@ -116,7 +101,7 @@ export const compassProfilesApi = {
 
     if (error) throw error
 
-    return normalizeProfile(data)
+    return data
   },
 
   deleteProfile: async (id: string): Promise<void> => {
