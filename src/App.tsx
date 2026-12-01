@@ -389,7 +389,7 @@ const App = () => (
                     }
                   />
 
-                  {/* COMPASS Profiles */}
+                  {/* Compass Profiles */}
                   <Route path='/compass-profiles' element={<SchoolRouter>{null}</SchoolRouter>} />
                   <Route
                     path='/school/:schoolId/compass-profiles'
