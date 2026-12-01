@@ -130,7 +130,7 @@ export const compassProfilesApi = {
 
     if (!data || data.length === 0) {
       throw new Error(
-        "This profile couldn't be deleted. Only the person who created it, or an admin, can delete a COMPASS profile."
+        "This profile couldn't be deleted. Only the person who created it, or an admin, can delete a Compass profile."
       )
     }
   },
