@@ -75,17 +75,23 @@ const CompassClinicalDirectionSection = ({
               <Trash2 className='w-4 h-4' />
             </Button>
           </div>
-          <AutosaveTextarea
+          <AutosaveInput
             id={`compass-goal-${goal.id}`}
+            placeholder='Short title, e.g. Communicating needs & choices'
+            value={goal.title}
+            onSave={value => onUpdateGoal(goal.id, { title: value })}
+          />
+          <AutosaveTextarea
+            aria-label={`Objective ${index + 1} full goal`}
             rows={2}
             placeholder='Enter objective / goal'
             value={goal.objective}
             onSave={value => onUpdateGoal(goal.id, { objective: value })}
           />
           <AutosaveTextarea
-            aria-label={`Objective ${index + 1} notes`}
+            aria-label={`Objective ${index + 1} private notes`}
             rows={2}
-            placeholder='Additional notes / details (optional)'
+            placeholder='Private notes (not on the report)'
             value={goal.notes}
             onSave={value => onUpdateGoal(goal.id, { notes: toNullable(value) })}
           />
