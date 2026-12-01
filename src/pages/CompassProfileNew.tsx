@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import StudentSearchSelector from '@/components/screening/StudentSearchSelector'
 import { useOrganization } from '@/contexts/OrganizationContext'
 import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
@@ -49,62 +48,61 @@ const CompassProfileNew = () => {
   }
 
   return (
-    <div className='w-full min-h-screen overflow-hidden'>
-      <div className='pb-8 space-y-6 sm:space-y-8'>
-        <div className='flex flex-col gap-6 px-1 sm:px-0'>
-          <div className='flex items-center gap-4'>
-            <Button
-              variant='outline'
-              size='sm'
-              onClick={() => navigate(-1)}
-              className='flex items-center gap-2'>
-              <ArrowLeft className='w-4 h-4' />
-              Back
-            </Button>
+    <main className='flex-1 p-4 md:p-6 lg:p-8'>
+      <div className='mb-6'>
+        <div className='flex items-center gap-4 mb-4'>
+          <Button
+            variant='ghost'
+            size='sm'
+            onClick={() => navigate(-1)}
+            className='px-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100'>
+            <ChevronLeft className='w-4 h-4 mr-1' />
+            Back
+          </Button>
+        </div>
 
-            <div className='space-y-1 sm:space-y-2'>
-              <h1 className='text-xl font-semibold text-gray-900 sm:text-2xl lg:text-3xl'>
-                New Compass Profile
-              </h1>
-              <p className='text-sm text-gray-600 sm:text-base'>
-                Start a student communication profile
-              </p>
-            </div>
-          </div>
-
-          <Card className='max-w-xl'>
-            <CardHeader>
-              <CardTitle className='text-lg'>Student</CardTitle>
-              <CardDescription>
-                The student's name, date of birth and school, and your name as the clinician, are
-                filled in for you. Everything stays editable.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className='space-y-4'>
-              {lockedStudentId ? (
-                <div className='p-3 border border-blue-200 rounded-lg bg-blue-50'>
-                  <span className='font-medium text-blue-900'>
-                    {isLoadingLockedStudent
-                      ? 'Loading student...'
-                      : `${lockedStudent?.first_name ?? ''} ${lockedStudent?.last_name ?? ''}`}
-                  </span>
-                </div>
-              ) : (
-                <StudentSearchSelector
-                  selectedStudent={selectedStudent}
-                  onStudentSelect={setSelectedStudent}
-                  isStudentCreatable={false}
-                />
-              )}
-
-              <Button onClick={handleCreate} disabled={!createInput || createProfile.isPending}>
-                {createProfile.isPending ? 'Creating...' : 'Create Profile'}
-              </Button>
-            </CardContent>
-          </Card>
+        <div className='space-y-1'>
+          <h1 className='text-2xl font-semibold text-gray-900'>New Compass Profile</h1>
+          <p className='text-gray-600'>
+            {student
+              ? `Creating a Compass profile for ${student.first_name} ${student.last_name}`
+              : 'Creating a new Compass profile'}
+          </p>
         </div>
       </div>
-    </div>
+
+      <div className='bg-white border border-gray-200 rounded-lg shadow-sm'>
+        <div className='p-6 space-y-4'>
+          <div className='space-y-1'>
+            <h2 className='text-lg font-semibold text-gray-900'>Student</h2>
+            <p className='text-sm text-gray-600'>
+              The student's name, date of birth and school, and your name as the clinician, are
+              filled in for you. Everything stays editable.
+            </p>
+          </div>
+
+          {lockedStudentId ? (
+            <div className='p-3 border border-blue-200 rounded-lg bg-blue-50'>
+              <span className='font-medium text-blue-900'>
+                {isLoadingLockedStudent
+                  ? 'Loading student...'
+                  : `${lockedStudent?.first_name ?? ''} ${lockedStudent?.last_name ?? ''}`}
+              </span>
+            </div>
+          ) : (
+            <StudentSearchSelector
+              selectedStudent={selectedStudent}
+              onStudentSelect={setSelectedStudent}
+              isStudentCreatable={false}
+            />
+          )}
+
+          <Button onClick={handleCreate} disabled={!createInput || createProfile.isPending}>
+            {createProfile.isPending ? 'Creating...' : 'Create Profile'}
+          </Button>
+        </div>
+      </div>
+    </main>
   )
 }
 
