@@ -10,6 +10,7 @@ import {
   ClipboardList,
   ShieldCheck,
   FileText,
+  Compass,
 } from 'lucide-react'
 import { Location } from 'react-router-dom'
 import { LucideIcon } from 'lucide-react'
@@ -124,6 +125,17 @@ export const getNavigationGroups = (
 
       skeleton: CaseloadSkeleton,
     },
+    {
+      title: 'COMPASS Profiles',
+      url: useSchoolRoutes ? `/school/${currentSchool.id}/compass-profiles` : '/compass-profiles',
+      icon: Compass,
+      isActive:
+        location.pathname.startsWith('/compass-profiles') ||
+        (useSchoolRoutes &&
+          location.pathname.startsWith(`/school/${currentSchool.id}/compass-profiles`)),
+
+      skeleton: CaseloadSkeleton,
+    },
     // {
     //   title: 'Documents',
     //   url: useSchoolRoutes ? `/school/${currentSchool.id}/documents` : '/documents',
@@ -147,6 +159,7 @@ export const getNavigationGroups = (
   ].filter(
     item =>
       !(userRole === 'hearing_technician' && item.title === 'Speech Screenings') &&
+      !(userRole === 'hearing_technician' && item.title === 'COMPASS Profiles') &&
       !(userRole === 'slp' && item.title === 'Hearing Screenings')
   )
 
