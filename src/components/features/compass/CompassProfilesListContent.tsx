@@ -67,7 +67,7 @@ const CompassProfilesListContent = ({
     deleteProfile.mutate(profileToDelete.id, {
       onSuccess: () => {
         setProfileToDelete(null)
-        toast({ title: 'COMPASS profile deleted' })
+        toast({ title: 'Compass profile deleted' })
       },
       onError: error => {
         setProfileToDelete(null)
@@ -83,13 +83,13 @@ const CompassProfilesListContent = ({
   if (isLoading) {
     return (
       <div className='flex items-center justify-center py-8'>
-        <span className='text-sm text-gray-600'>Loading COMPASS profiles...</span>
+        <span className='text-sm text-gray-600'>Loading Compass profiles...</span>
       </div>
     )
   }
 
   if (profiles.length === 0) {
-    return <div className='py-8 text-sm text-center text-gray-500'>No COMPASS profiles yet.</div>
+    return <div className='py-8 text-sm text-center text-gray-500'>No Compass profiles yet.</div>
   }
 
   return (
@@ -165,9 +165,9 @@ const CompassProfilesListContent = ({
         onOpenChange={open => !open && setProfileToDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this COMPASS profile?</AlertDialogTitle>
+            <AlertDialogTitle>Delete this Compass profile?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will permanently delete the COMPASS profile for{' '}
+              This will permanently delete the Compass profile for{' '}
               {profileToDelete?.student_name || 'this student'}, including its goals and action
               items. This action cannot be undone.
             </AlertDialogDescription>
