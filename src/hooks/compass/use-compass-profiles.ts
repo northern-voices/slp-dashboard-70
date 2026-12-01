@@ -13,7 +13,7 @@ export const useCompassProfile = (id?: string) => {
   return useQuery<CompassProfileWithItems, Error>({
     queryKey: compassProfileKeys.byId(id),
     queryFn: () => {
-      if (!id) throw new Error('COMPASS profile ID is required')
+      if (!id) throw new Error('Compass profile ID is required')
       return compassProfilesApi.getProfileById(id)
     },
     enabled: !!id,
