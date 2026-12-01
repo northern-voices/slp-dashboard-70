@@ -64,7 +64,7 @@ const CompassProfileNew = () => {
 
             <div className='space-y-1 sm:space-y-2'>
               <h1 className='text-xl font-semibold text-gray-900 sm:text-2xl lg:text-3xl'>
-                New COMPASS Profile
+                New Compass Profile
               </h1>
               <p className='text-sm text-gray-600 sm:text-base'>
                 Start a student communication profile
