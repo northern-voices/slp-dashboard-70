@@ -17,7 +17,7 @@ const CompassProfiles = () => {
         <div className='flex flex-col gap-4 px-1 sm:flex-row sm:items-center sm:justify-between sm:px-0'>
           <div className='space-y-1 sm:space-y-2'>
             <h1 className='text-xl font-semibold text-gray-900 sm:text-2xl lg:text-3xl'>
-              COMPASS Profiles
+              Compass Profiles
             </h1>
             <p className='text-sm text-gray-600 sm:text-base'>
               Student communication profiles for {currentSchool?.name ?? 'this school'}
@@ -26,7 +26,7 @@ const CompassProfiles = () => {
 
           <Button onClick={() => navigate(compassProfilesPath(currentSchool?.id, '/new'))}>
             <Plus className='w-4 h-4 mr-2' />
-            New COMPASS Profile
+            New Compass Profile
           </Button>
         </div>
 
