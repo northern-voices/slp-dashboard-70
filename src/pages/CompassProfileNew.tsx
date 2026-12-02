@@ -93,7 +93,6 @@ const CompassProfileNew = () => {
             <StudentSearchSelector
               selectedStudent={selectedStudent}
               onStudentSelect={setSelectedStudent}
-              isStudentCreatable={false}
             />
           )}
 
