@@ -108,7 +108,6 @@ const CompassProfileBuilder = ({ profileId, onDeleted }: CompassProfileBuilderPr
     })
   }
 
-  // The PDF prints the saved report fields only (see compassReportData.ts)
   const handleDownloadPdf = async () => {
     setIsExportingPdf(true)
     try {
