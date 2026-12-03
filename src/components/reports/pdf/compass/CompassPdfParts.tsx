@@ -3,21 +3,12 @@ import { Page, Text, View } from '@react-pdf/renderer'
 import { compassColors, compassStyles as s } from './compassPdfStyles'
 import type { CompassReportGoal, CompassReportSupportCard } from './compassReportData'
 
-// ── Text ─────────────────────────────────────────────────────
-
-// react-pdf breaks long words with a hyphen by default ("Com-munication");
-// the sample report never does. Set per text block rather than with
-// Font.registerHyphenationCallback, which would change every PDF in the app.
 const keepWordsWhole = (word: string) => [word]
 
 export const PdfText = (props: ComponentProps<typeof Text>) => (
   <Text hyphenationCallback={keepWordsWhole} {...props} />
 )
 
-// ── Page frame ───────────────────────────────────────────────
-
-// Cream paper with the running header and footer. Content that overflows
-// continues on a new page with the same header and footer (`fixed`).
 export const ReportPage = ({
   studentName,
   children,
@@ -68,14 +59,11 @@ export const SectionHeading = ({ children }: { children: string }) => (
 )
 
 // ── Table ────────────────────────────────────────────────────
-
 export interface ReportTableColumn {
   header: string
   width: string // e.g. '32%'
 }
 
-// Olive header row, then rows alternating white and grey. The first column is
-// the row's label (bold, olive). A row is never split across two pages.
 export const ReportTable = ({
   columns,
   rows,
@@ -125,7 +113,6 @@ export const ReportTable = ({
 
 // ── Cards ────────────────────────────────────────────────────
 
-// "How you can support me": the side bar and background alternate, as in the sample
 export const SupportCard = ({ card, index }: { card: CompassReportSupportCard; index: number }) => {
   const isEven = index % 2 === 0
 
