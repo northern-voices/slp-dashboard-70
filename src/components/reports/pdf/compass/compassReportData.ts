@@ -57,41 +57,29 @@ export interface CompassReportData {
   actionItems: CompassReportActionItem[]
 }
 
-// ── Wording rules ────────────────────────────────────────────
-
-// Printed in the student information table when a field was left blank
 const BLANK = '—'
 
-// Added after the clinician's name, as in the sample report
 const CLINICIAN_TITLE = 'Speech-Language Pathologist'
 
-// The report writes statuses in sentence case ("In progress"), unlike the form
 const REPORT_STATUS_LABELS: Record<CompassActionStatus, string> = {
   to_be_completed: 'To be completed',
   in_progress: 'In progress',
   completed: 'Completed',
 }
 
-// Trimmed text, or null when there's nothing to print
 const textOrNull = (value: string | null | undefined): string | null => {
   const trimmed = value?.trim()
   return trimmed ? trimmed : null
 }
 
-// 'YYYY-MM-DD' → '14 March 2016'
 const formatReportDate = (value: string | null | undefined): string | null => {
   if (!value) return null
   const date = parseDateSafely(value)
   return isValid(date) ? format(date, 'd MMMM yyyy') : null
 }
 
-// 0 → '01', 9 → '10'
 const itemNumber = (index: number): string => String(index + 1).padStart(2, '0')
 
-// One table row per ticked checkbox, in the form's order. "Other" prints the
-// name the clinician typed for it, falling back to "Other".
-// NoInfer: K comes from the options list only, not from the keys of `entries`
-// (which also holds `other_label`).
 const checkedRows = <K extends string>(
   options: readonly { value: K; label: string }[],
   entries: Partial<Record<NoInfer<K>, { checked: boolean; notes: string }>>,
@@ -104,8 +92,6 @@ const checkedRows = <K extends string>(
     const label = option.value === 'other' ? (textOrNull(otherLabel) ?? option.label) : option.label
     return [{ label, text: textOrNull(entry.notes) ?? '' }]
   })
-
-// ── Builder ──────────────────────────────────────────────────
 
 export const buildCompassReportData = (profile: CompassProfileWithItems): CompassReportData => {
   const studentName = textOrNull(profile.student_name) ?? ''
@@ -135,7 +121,6 @@ export const buildCompassReportData = (profile: CompassProfileWithItems): Compas
     studentInfo,
     diagnoses: textOrNull(profile.diagnoses_report),
 
-    // Name and role only: contact details stay off the report
     supportTeam: profile.support_team.flatMap(member => {
       const name = textOrNull(member.name_or_org)
       return name ? [{ label: name, text: textOrNull(member.role) ?? '' }] : []
@@ -162,7 +147,6 @@ export const buildCompassReportData = (profile: CompassProfileWithItems): Compas
       profile.communication_functions_report.other_label
     ),
 
-    // Only selected categories that have report text: a card with no text says nothing
     supportCards: SUPPORT_CATEGORY_OPTIONS.flatMap(option => {
       const entry = profile.support_categories[option.value]
       const text = textOrNull(entry?.report_content)
@@ -171,7 +155,6 @@ export const buildCompassReportData = (profile: CompassProfileWithItems): Compas
 
     plan: textOrNull(profile.plan_report),
 
-    // Title and full goal only: goal notes are private
     goals: profile.goals
       .flatMap(goal => {
         const title = textOrNull(goal.title)
