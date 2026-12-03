@@ -1,4 +1,5 @@
-import { Check, Loader2, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { Check, FileDown, Loader2, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   AlertDialog,
@@ -15,6 +16,7 @@ import LoadingSpinner from '@/components/common/LoadingSpinner'
 import { useOrganization } from '@/contexts/OrganizationContext'
 import { useToast } from '@/hooks/use-toast'
 import { nextSortOrder } from '@/api/compassProfiles'
+import { exportCompassProfilePdf } from '@/lib/exportCompassProfilePdf'
 import { useCompassProfile } from '@/hooks/compass/use-compass-profiles'
 import {
   useAddCompassActionItem,
@@ -54,6 +56,7 @@ const CompassProfileBuilder = ({ profileId, onDeleted }: CompassProfileBuilderPr
   const addActionItem = useAddCompassActionItem()
   const updateActionItem = useUpdateCompassActionItem()
   const deleteActionItem = useDeleteCompassActionItem()
+  const [isExportingPdf, setIsExportingPdf] = useState(false)
 
   const isSaving = [
     updateProfile,
@@ -105,6 +108,22 @@ const CompassProfileBuilder = ({ profileId, onDeleted }: CompassProfileBuilderPr
     })
   }
 
+  // The PDF prints the saved report fields only (see compassReportData.ts)
+  const handleDownloadPdf = async () => {
+    setIsExportingPdf(true)
+    try {
+      await exportCompassProfilePdf(profile)
+    } catch (exportError) {
+      toast({
+        title: "Couldn't create the PDF",
+        description: exportError instanceof Error ? exportError.message : undefined,
+        variant: 'destructive',
+      })
+    } finally {
+      setIsExportingPdf(false)
+    }
+  }
+
   return (
     <div className='space-y-6'>
       <div className='flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between'>
@@ -130,34 +149,45 @@ const CompassProfileBuilder = ({ profileId, onDeleted }: CompassProfileBuilderPr
           </p>
         </div>
 
-        {canDeleteCompassProfile(profile.created_by, userProfile) && (
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button variant='outline' size='sm' className='text-red-600'>
-                <Trash2 className='w-4 h-4 mr-2' />
-                Delete Profile
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete this Compass profile?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This will permanently delete this profile, including its goals and action items.
-                  This action cannot be undone.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={handleDelete}
-                  disabled={deleteProfile.isPending}
-                  className='bg-red-600 hover:bg-red-700'>
-                  {deleteProfile.isPending ? 'Deleting...' : 'Delete'}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        )}
+        <div className='flex flex-wrap gap-2'>
+          <Button variant='outline' size='sm' onClick={handleDownloadPdf} disabled={isExportingPdf}>
+            {isExportingPdf ? (
+              <Loader2 className='w-4 h-4 mr-2 animate-spin' />
+            ) : (
+              <FileDown className='w-4 h-4 mr-2' />
+            )}
+            {isExportingPdf ? 'Preparing PDF…' : 'Download PDF'}
+          </Button>
+
+          {canDeleteCompassProfile(profile.created_by, userProfile) && (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant='outline' size='sm' className='text-red-600'>
+                  <Trash2 className='w-4 h-4 mr-2' />
+                  Delete Profile
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete this Compass profile?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This will permanently delete this profile, including its goals and action items.
+                    This action cannot be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={handleDelete}
+                    disabled={deleteProfile.isPending}
+                    className='bg-red-600 hover:bg-red-700'>
+                    {deleteProfile.isPending ? 'Deleting...' : 'Delete'}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          )}
+        </div>
       </div>
 
       {/* ── A · Student information ── */}
