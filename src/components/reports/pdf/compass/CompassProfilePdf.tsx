@@ -12,16 +12,11 @@ import {
   SupportCard,
 } from './CompassPdfParts'
 
-// Served from public/compass-logo.png
 const LOGO_SRC = '/compass-logo.png'
 
 const toCells = (rows: CompassReportRow[]) => rows.map(row => [row.label, row.text])
 
-// Compass Student Communication Profile, laid out like the sample report:
-// page 1 student information, then 02 overview, 03 support, 04 plan.
-// Each of 02–04 starts on a new page and is left out entirely when empty.
 const CompassProfilePdf = ({ data }: { data: CompassReportData }) => {
-  // Page 02 numbers only the subsections it shows, so there are no gaps
   const overviewSections: { heading: string; body: ReactNode }[] = []
 
   if (data.aboutMe) {
