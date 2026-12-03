@@ -23,14 +23,14 @@ Font.register({
 
 // Colours taken from the sample report
 export const compassColors = {
-  paper: '#f8f7f2', // cream page
-  ink: '#2b2a26', // body text
-  muted: '#7b7a72', // subtitles, footer
-  olive: '#646b4f', // table headers, section headings, goal numbers
-  rust: '#b0634a', // eyebrows, priority numbers, every other card bar
-  stripe: '#efeee8', // striped rows, boxes, cards
-  cardAlt: '#f3f2ec', // every other support card
-  rule: '#dddbd2', // table lines
+  paper: '#f8f7f2',
+  ink: '#2b2a26',
+  muted: '#7b7a72',
+  olive: '#646b4f',
+  rust: '#b0634a',
+  stripe: '#efeee8',
+  cardAlt: '#f3f2ec',
+  rule: '#dddbd2',
   white: '#ffffff',
 }
 
@@ -49,7 +49,6 @@ export const compassStyles = StyleSheet.create({
     color: c.ink,
   },
 
-  // ── Running header and footer (repeat on every page) ──
   pageHeader: {
     position: 'absolute',
     top: 28,
@@ -75,8 +74,6 @@ export const compassStyles = StyleSheet.create({
 
   // ── Page 1 title block ──
   logo: { width: 76, alignSelf: 'center', marginBottom: 10 },
-  // Large text sets its own lineHeight: react-pdf turns the page's 1.45 into a
-  // fixed height based on the 9.5pt body text, which is too short for a title
   reportTitle: {
     fontSize: 20,
     lineHeight: 1.25,
