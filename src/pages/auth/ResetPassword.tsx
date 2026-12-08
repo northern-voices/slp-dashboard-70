@@ -18,6 +18,11 @@ const ResetPassword = () => {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [token, setToken] = useState<string | null>(null)
+  const [totpFactorId, setTotpFactorId] = useState<string | null>(null)
+  const [authenticatorCode, setAuthenticatorCode] = useState('')
+
+  // Derived from totpFactorId so the two can never disagree
+  const needsAuthenticatorCode = totpFactorId !== null
 
   useEffect(() => {
     const {
@@ -31,6 +36,37 @@ const ResetPassword = () => {
     return () => subscription.unsubscribe()
   }, [])
 
+  // Supabase blocks password changes for accounts with an authenticator app until its
+  // code is verified in this session, so find out up front whether we need to ask for it
+  useEffect(() => {
+    if (!token) return
+
+    const findAuthenticatorFactor = async () => {
+      const { data, error } = await supabase.auth.mfa.listFactors()
+
+      if (error) {
+        console.error('Failed to check for an authenticator app:', error)
+
+        toast({
+          title: 'Could not check your account security settings',
+          description: 'Please reload the page or request a new reset link.',
+          variant: 'destructive',
+        })
+
+        return
+      }
+
+      // data.totp only includes verified authenticator apps
+      const verifiedAuthenticator = data.totp[0]
+
+      if (verifiedAuthenticator) {
+        setTotpFactorId(verifiedAuthenticator.id)
+      }
+    }
+
+    findAuthenticatorFactor()
+  }, [token, toast])
+
   const validateForm = () => {
     const newErrors: Record<string, string> = {}
 
@@ -38,6 +74,10 @@ const ResetPassword = () => {
     if (password.length < 8) newErrors.password = 'Password must be at least 8 characters'
     if (password !== confirmPassword) {
       newErrors.confirmPassword = 'Passwords do not match'
+    }
+
+    if (needsAuthenticatorCode && authenticatorCode.length !== 6) {
+      newErrors.authenticatorCode = 'Enter the 6-digit code from your authenticator app'
     }
 
     setErrors(newErrors)
@@ -51,6 +91,28 @@ const ResetPassword = () => {
 
     setIsLoading(true)
     try {
+      if (needsAuthenticatorCode) {
+        // The reset link only gives an AAL1 session; verifying the code raises it to AAL2,
+        // which Supabase requires before it will accept a password change
+        const { error: verifyError } = await supabase.auth.mfa.challengeAndVerify({
+          factorId: totpFactorId,
+          code: authenticatorCode,
+        })
+
+        if (verifyError) {
+          console.error('Authenticator code verification failed:', verifyError)
+          setAuthenticatorCode('')
+          setErrors({
+            authenticatorCode: 'That code didn’t work. Check your authenticator app and try again.',
+          })
+          return
+        }
+
+        // Session is AAL2 now, so if the password update below fails (e.g. too weak),
+        // the retry shouldn't ask for a second code
+        setTotpFactorId(null)
+      }
+
       await updatePassword(token, password)
       toast({
         title: 'Password updated successfully',
@@ -111,6 +173,18 @@ const ResetPassword = () => {
           error={errors.confirmPassword}
           required
         />
+
+        {/* Only accounts with an authenticator app see this field */}
+        {needsAuthenticatorCode && (
+          <AuthFormField
+            label='Authenticator Code'
+            placeholder='000000'
+            value={authenticatorCode}
+            onChange={value => setAuthenticatorCode(value.replace(/\D/g, '').slice(0, 6))}
+            error={errors.authenticatorCode}
+            required
+          />
+        )}
 
         <Button type='submit' className='w-full' disabled={isLoading}>
           {isLoading ? 'Updating Password...' : 'Update Password'}
