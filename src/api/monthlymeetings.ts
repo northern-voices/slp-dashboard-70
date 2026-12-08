@@ -452,10 +452,6 @@ export const monthlyMeetingsApi = {
         throw new Error('Missing required fields: meeting_title')
       }
 
-      if (!data.attendees || data.attendees.length === 0) {
-        throw new Error('At least one attendee is required')
-      }
-
       if (!data.school_id) {
         throw new Error('Missing required fields: school_id')
       }
@@ -464,7 +460,8 @@ export const monthlyMeetingsApi = {
       const meetingData = {
         meeting_title: data.meeting_title,
         meeting_date: data.meeting_date,
-        attendees: data.attendees,
+        // Column is NOT NULL with no default, so send [] rather than undefined when empty
+        attendees: data.attendees ?? [],
         school_id: data.school_id,
         additional_notes: data.additional_notes || null,
         action_plan: data.action_plan || null,
