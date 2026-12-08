@@ -212,17 +212,6 @@ const CreateMonthlyMeetingContent = () => {
   const onSubmit = async (data: MeetingFormData) => {
     setIsSubmitting(true)
 
-    if (data.attendees.length === 0) {
-      toast({
-        title: 'Validation Error',
-        description: 'Please add at least one attendee.',
-        variant: 'destructive',
-      })
-
-      setIsSubmitting(false)
-      return
-    }
-
     if (!currentSchool?.id) {
       toast({
         title: 'Validation Error',
@@ -380,7 +369,7 @@ const CreateMonthlyMeetingContent = () => {
               </div>
 
               <div className='space-y-2'>
-                <Label htmlFor='attendees'>Attendees *</Label>
+                <Label htmlFor='attendees'>Attendees</Label>
                 <Controller
                   name='attendees'
                   control={control}
