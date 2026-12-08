@@ -28,6 +28,9 @@ const MonthlyMeetingTableRow = ({
   onSendReport,
   onDelete,
 }: MonthlyMeetingTableRowProps) => {
+  // Attendees are optional, so show 'N/A' like the facilitator does instead of a blank
+  const attendeesText = meeting.attendees.length > 0 ? meeting.attendees.join(', ') : 'N/A'
+
   const menuItems = (
     <DropdownMenuContent align='end' className='bg-white'>
       <DropdownMenuItem onClick={() => onViewDetails(meeting)}>
@@ -73,7 +76,7 @@ const MonthlyMeetingTableRow = ({
               {format(new Date(meeting.meeting_date), 'MMM d, yyyy')}
             </p>
             <p>
-              <span className='font-medium'>Attendees:</span> {meeting.attendees.join(', ')}
+              <span className='font-medium'>Attendees:</span> {attendeesText}
             </p>
             <p>
               <span className='font-medium'>Facilitator:</span>{' '}
@@ -105,8 +108,8 @@ const MonthlyMeetingTableRow = ({
         </div>
       </TableCell>
       <TableCell className='max-w-0'>
-        <div className='truncate' title={meeting.attendees.join(', ')}>
-          {meeting.attendees.join(', ')}
+        <div className='truncate' title={attendeesText}>
+          {attendeesText}
         </div>
       </TableCell>
       <TableCell className='max-w-0'>
