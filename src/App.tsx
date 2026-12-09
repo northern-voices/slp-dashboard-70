@@ -62,6 +62,7 @@ import Documents from './pages/Documents'
 import CompassProfiles from './pages/CompassProfiles'
 import CompassProfileNew from './pages/CompassProfileNew'
 import CompassProfile from './pages/CompassProfile'
+import CompassAccessGuard from './components/auth/CompassAccessGuard'
 
 const ClockSkewBanner = () => {
   const { clockSkewMinutes } = useAuth()
@@ -396,7 +397,9 @@ const App = () => (
                     element={
                       <SchoolRouter>
                         <RoleGuard allowedRoles={['admin', 'super_admin', 'slp']}>
-                          <CompassProfiles />
+                          <CompassAccessGuard>
+                            <CompassProfiles />
+                          </CompassAccessGuard>
                         </RoleGuard>
                       </SchoolRouter>
                     }
@@ -410,9 +413,11 @@ const App = () => (
                     path='/school/:schoolId/compass-profiles/new'
                     element={
                       <SchoolRouter>
-                        <RoleGuard allowedRoles={['admin', 'super_admin', 'slp']}>
-                          <CompassProfileNew />
-                        </RoleGuard>
+                        <CompassAccessGuard>
+                          <RoleGuard allowedRoles={['admin', 'super_admin', 'slp']}>
+                            <CompassProfileNew />
+                          </RoleGuard>
+                        </CompassAccessGuard>
                       </SchoolRouter>
                     }
                   />
@@ -425,9 +430,11 @@ const App = () => (
                     path='/school/:schoolId/compass-profiles/:profileId'
                     element={
                       <SchoolRouter>
-                        <RoleGuard allowedRoles={['admin', 'super_admin', 'slp']}>
-                          <CompassProfile />
-                        </RoleGuard>
+                        <CompassAccessGuard>
+                          <RoleGuard allowedRoles={['admin', 'super_admin', 'slp']}>
+                            <CompassProfile />
+                          </RoleGuard>
+                        </CompassAccessGuard>
                       </SchoolRouter>
                     }
                   />
