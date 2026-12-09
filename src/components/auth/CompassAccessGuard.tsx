@@ -13,7 +13,7 @@ const CompassAccessGuard = ({ children }: CompassAccessGuardProps) => {
     return <Navigate to='/' replace />
   }
 
-  return <> {children}</>
+  return <>{children}</>
 }
 
 export default CompassAccessGuard
