@@ -21,6 +21,7 @@ import MonthlyMeetingsSkeleton from '@/components/skeletons/MonthlyMeetingsSkele
 import ScreeningsSkeleton from '@/components/skeletons/ScreeningsSkeleton'
 import ReportsSkeleton from '@/components/skeletons/ReportsSkeleton'
 import CaseloadSkeleton from '../skeletons/CaseloadSkeleton'
+import { canAccessCompass } from '@/lib/compassAccess'
 
 export interface NavigationItem {
   title: string
@@ -43,6 +44,9 @@ export const getNavigationGroups = (
 ): NavigationGroup[] => {
   // Determine if we should use school-specific routes
   const useSchoolRoutes = currentSchool && currentSchool.id
+
+  const userId = userProfile?.id
+  const isCompassHidden = typeof userId !== 'string' || !canAccessCompass(userId)
 
   const mainItems: NavigationItem[] = [
     {
@@ -126,7 +130,7 @@ export const getNavigationGroups = (
       skeleton: CaseloadSkeleton,
     },
     {
-      title: 'Compass Profiles',
+      title: 'Compass',
       url: useSchoolRoutes ? `/school/${currentSchool.id}/compass-profiles` : '/compass-profiles',
       icon: Compass,
       isActive:
@@ -159,7 +163,8 @@ export const getNavigationGroups = (
   ].filter(
     item =>
       !(userRole === 'hearing_technician' && item.title === 'Speech Screenings') &&
-      !(userRole === 'hearing_technician' && item.title === 'Compass Profiles') &&
+      !(userRole === 'hearing_technician' && item.title === 'Compass') &&
+      !(isCompassHidden && item.title === 'Compass') &&
       !(userRole === 'slp' && item.title === 'Hearing Screenings')
   )
 
