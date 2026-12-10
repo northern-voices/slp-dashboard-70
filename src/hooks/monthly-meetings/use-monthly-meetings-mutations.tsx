@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOrganization } from '@/contexts/OrganizationContext'
 import {
@@ -6,6 +6,8 @@ import {
   MonthlyMeeting,
   MonthlyMeetingPayload,
   StudentUpdate,
+  type SaveStudentUpdateInput,
+  type MonthlyMeetingFields,
 } from '@/api/monthlymeetings'
 
 type CreateMonthlyMeetingInput = MonthlyMeetingPayload
@@ -22,6 +24,24 @@ type AddStudentUpdateInput = {
 type UpdateStudentUpdateInput = {
   sessions_attended?: number | null
   meeting_notes?: string | null
+}
+
+const meetingByIdKey = (meetingId: string) => ['monthly-meetings', 'by-id', meetingId]
+
+const updateCachedMeeting = (
+  queryClient: QueryClient,
+  meetingId: string,
+  update: (meeting: MonthlyMeeting) => MonthlyMeeting
+) => {
+  queryClient.setQueryData<MonthlyMeeting>(meetingByIdKey(meetingId), current =>
+    current ? update(current) : current
+  )
+}
+
+const invalidateMeetingLists = (queryClient: QueryClient) => {
+  queryClient.invalidateQueries({
+    predicate: query => query.queryKey[0] === 'monthly-meetings' && query.queryKey[1] !== 'by-id',
+  })
 }
 
 export const useCreateMonthlyMeeting = () => {
@@ -210,6 +230,78 @@ export const useDeleteStudentUpdate = () => {
 
     onError: error => {
       console.error('Failed to delete student update:', error)
+    },
+  })
+}
+
+export const useSaveStudentUpdate = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation<StudentUpdate | null, Error, SaveStudentUpdateInput>({
+    mutationFn: input => monthlyMeetingsApi.saveStudentUpdate(input),
+
+    onMutate: async input => {
+      // Stop an in-flight refetch from landing after this save with older data
+      await queryClient.cancelQueries({ queryKey: meetingByIdKey(input.monthly_meeting_id) })
+    },
+
+    onSuccess: (savedUpdate, input) => {
+      updateCachedMeeting(queryClient, input.monthly_meeting_id, meeting => {
+        const currentUpdates = meeting.student_updates ?? []
+
+        if (!savedUpdate) {
+          return {
+            ...meeting,
+            student_updates: currentUpdates.filter(
+              update => update.student_id !== input.student_id
+            ),
+          }
+        }
+
+        const isAlreadyInMeeting = currentUpdates.some(
+          update => update.student_id === input.student_id
+        )
+
+        if (!isAlreadyInMeeting) {
+          return { ...meeting, student_updates: [...currentUpdates, savedUpdate] }
+        }
+
+        return {
+          ...meeting,
+
+          student_updates: currentUpdates.map(update =>
+            update.student_id === input.student_id ? { ...update, ...savedUpdate } : update
+          ),
+        }
+      })
+
+      invalidateMeetingLists(queryClient)
+    },
+
+    onError: error => {
+      console.error('Failed to save student update:', error)
+    },
+  })
+}
+
+export const useUpdateMeetingFields = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation<void, Error, { id: string; fields: Partial<MonthlyMeetingFields> }>({
+    mutationFn: ({ id, fields }) => monthlyMeetingsApi.updateMeetingFields(id, fields),
+
+    onMutate: async ({ id, fields }) => {
+      await queryClient.cancelQueries({ queryKey: meetingByIdKey(id) })
+
+      updateCachedMeeting(queryClient, id, meeting => ({ ...meeting, ...fields }))
+    },
+
+    onSuccess: () => {
+      invalidateMeetingLists(queryClient)
+    },
+
+    onError: error => {
+      console.error('Failed to save meeting fields:', error)
     },
   })
 }
