@@ -11,6 +11,8 @@ export type MeetingFieldValues = {
   attendees: string[]
   additional_notes: string
   action_plan: string
+  topics: string
+  school_visit_purpose: string
 }
 
 type SavableField = keyof MonthlyMeetingFields
@@ -21,6 +23,8 @@ const toSavableFields = (values: MeetingFieldValues): Partial<MonthlyMeetingFiel
     facilitator_id: values.facilitator_id || null,
     additional_notes: values.additional_notes?.trim() || null,
     action_plan: values.action_plan?.trim() || null,
+    topics: values.topics?.trim() || null,
+    school_visit_purpose: values.school_visit_purpose?.trim() || null,
   }
 
   const trimmedTitle = values.meeting_title?.trim()
