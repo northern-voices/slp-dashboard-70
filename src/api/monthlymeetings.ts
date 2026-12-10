@@ -99,6 +99,14 @@ export type StudentUpdatePayload = {
   meeting_notes?: string | null
 }
 
+export type SaveStudentUpdateInput = {
+  monthly_meeting_id: string
+  student_id: string
+  sessions_attended: number | null
+  sessions_absent: number | null
+  meeting_notes: string | null
+}
+
 export type MonthlyMeetingPayload = {
   meeting_title: string
   meeting_date: string
@@ -740,6 +748,50 @@ export const monthlyMeetingsApi = {
       if (error) throw error
     } catch (error) {
       console.error('Error deleting student update:', error)
+      throw error
+    }
+  },
+
+  saveStudentUpdate: async (input: SaveStudentUpdateInput): Promise<StudentUpdate | null> => {
+    const sessionsAttended = input.sessions_attended ?? null
+    const sessionsAbsent = input.sessions_absent ?? null
+    const meetingNotes = (input.meeting_notes ?? '').trim()
+
+    const isEmpty = sessionsAttended === null && sessionsAbsent === null && meetingNotes === ''
+
+    try {
+      if (isEmpty) {
+        const { error } = await supabase
+          .from('monthly_meeting_student_updates')
+          .delete()
+          .eq('monthly_meeting_id', input.monthly_meeting_id)
+          .eq('student_id', input.student_id)
+
+        if (error) throw error
+        return null
+      }
+
+      const { data: savedUpdate, error } = await supabase
+        .from('monthly_meeting_student_updates')
+        .upsert(
+          {
+            monthly_meeting_id: input.monthly_meeting_id,
+            student_id: input.student_id,
+            sessions_attended: sessionsAttended,
+            sessions_absent: sessionsAbsent,
+            meeting_notes: meetingNotes || null,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'monthly_meeting_id,student_id' }
+        )
+        .select('id, student_id, sessions_attended, sessions_absent, meeting_notes')
+        .single()
+
+      if (error) throw error
+
+      return savedUpdate
+    } catch (error) {
+      console.error('Error saving student update:', error)
       throw error
     }
   },
