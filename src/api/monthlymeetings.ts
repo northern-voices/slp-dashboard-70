@@ -107,6 +107,17 @@ export type SaveStudentUpdateInput = {
   meeting_notes: string | null
 }
 
+export type MonthlyMeetingFields = {
+  meeting_title: string
+  meeting_date: string
+  attendees: string[]
+  facilitator_id: string | null
+  additional_notes: string | null
+  action_plan: string | null
+  topics: string | null
+  school_visit_purpose: string | null
+}
+
 export type MonthlyMeetingPayload = {
   meeting_title: string
   meeting_date: string
@@ -792,6 +803,30 @@ export const monthlyMeetingsApi = {
       return savedUpdate
     } catch (error) {
       console.error('Error saving student update:', error)
+      throw error
+    }
+  },
+
+  updateMeetingFields: async (id: string, fields: Partial<MonthlyMeetingFields>): Promise<void> => {
+    try {
+      const { data: updatedRows, error } = await supabase
+        .from('monthly_meetings')
+        .update({
+          ...fields,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', id)
+        .select('id')
+
+      if (error) throw error
+
+      // An update blocked by RLS (or a wrong id) returns no error and zero rows,
+      // so check explicitly instead of reporting a save that never happened
+      if (!updatedRows || updatedRows.length === 0) {
+        throw new Error(`Meeting ${id} was not updated (not found or no permission)`)
+      }
+    } catch (error) {
+      console.error('Error updating meeting fields:', error)
       throw error
     }
   },
