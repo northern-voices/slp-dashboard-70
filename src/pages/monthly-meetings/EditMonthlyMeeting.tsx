@@ -13,7 +13,6 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/hooks/use-toast'
-import { useUpdateMonthlyMeeting } from '@/hooks/monthly-meetings/use-monthly-meetings-mutations'
 import { useStudentsBySchool } from '@/hooks/students/use-students'
 import { useGetUsers } from '@/hooks/users/use-users'
 import {
@@ -26,13 +25,13 @@ import {
 import { Badge } from '@/components/ui/badge'
 import StudentDetailsModal from '@/components/monthly-meetings/StudentDetailsModal'
 import MonthlyMeetingsStudentTable from '@/components/monthly-meetings/MonthlyMeetingStudentTable'
-import UnsavedChangesDialog from '@/components/monthly-meetings/UnsavedChangesDialog'
 import { useGetMonthlyMeetingById } from '@/hooks/monthly-meetings/use-monthly-meetings-queries'
 import { useConsentFormPresence } from '@/hooks/students/use-consent-forms'
 import { MeetingTypeBadge } from '@/utils/meetingTypes'
-import { type StudentData, buildStudentUpdates } from '@/api/monthlymeetings'
+import { type StudentData } from '@/api/monthlymeetings'
 import { useWarnBeforeUnload } from '@/hooks/use-warn-before-unload'
 import { useStudentEntryAutosave } from '@/hooks/monthly-meetings/use-student-entry-autosave'
+import { useMeetingFieldsAutosave } from '@/hooks/monthly-meetings/use-meeting-fields-autosave'
 
 interface MeetingFormData {
   meeting_title: string
@@ -70,9 +69,6 @@ const EditMonthlyMeetingContent = () => {
   const [showStudentModal, setShowStudentModal] = useState(false)
   const [selectedStudent, setSelectedStudent] = useState(null)
   const [attendeeInput, setAttendeeInput] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [showLeaveDialog, setShowLeaveDialog] = useState(false)
-  const [pendingNavigation, setPendingNavigation] = useState<string | null>(null)
   const [studentData, setStudentData] = useState<StudentData>({})
 
   const navigate = useNavigate()
@@ -83,7 +79,6 @@ const EditMonthlyMeetingContent = () => {
 
   const { saveStudentNow, markStudentsAsSaved } = useStudentEntryAutosave(meetingId, studentData)
 
-  const updateMonthlyMeeting = useUpdateMonthlyMeeting()
   const { data: students = [], isLoading: isLoadingStudents } = useStudentsBySchool(
     currentSchool?.id
   )
@@ -95,7 +90,6 @@ const EditMonthlyMeetingContent = () => {
 
   const {
     register,
-    handleSubmit,
     control,
     reset,
     watch,
@@ -113,6 +107,8 @@ const EditMonthlyMeetingContent = () => {
   })
 
   const watchedValues = watch()
+
+  const { saveFieldsNow, markFieldsAsSaved } = useMeetingFieldsAutosave(meetingId, watchedValues)
 
   useWarnBeforeUnload(isDirty)
 
@@ -151,7 +147,8 @@ const EditMonthlyMeetingContent = () => {
     reset(fetchedFormData)
     setStudentData(fetchedStudentData)
     markStudentsAsSaved(fetchedStudentData)
-  }, [meetingData, reset, user?.id, markStudentsAsSaved])
+    markFieldsAsSaved(fetchedFormData)
+  }, [meetingData, reset, user?.id, markStudentsAsSaved, markFieldsAsSaved])
 
   useEffect(() => {
     if (isError) {
@@ -160,7 +157,7 @@ const EditMonthlyMeetingContent = () => {
         description: 'Failed to load meeting data',
         variant: 'destructive',
       })
-      handleCancel()
+      goToMeetingsList()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isError])
@@ -189,69 +186,13 @@ const EditMonthlyMeetingContent = () => {
     }
   }
 
-  const onSubmit = async (data: MeetingFormData) => {
-    setIsSubmitting(true)
+  const meetingsListPath = currentSchool?.id
+    ? `/school/${currentSchool.id}/monthly-meetings`
+    : '/monthly-meetings'
 
-    const student_updates = buildStudentUpdates(studentData)
-
-    const submitData = {
-      meeting_title: data.meeting_title.trim(),
-      meeting_date: data.meeting_date,
-      meeting_type: data.meeting_type,
-      attendees: data.attendees,
-      facilitator_id: data.facilitator_id || null,
-      additional_notes: data.additional_notes.trim() || null,
-      action_plan: data.action_plan.trim() || null,
-      student_updates: student_updates.length > 0 ? student_updates : undefined,
-    }
-
-    updateMonthlyMeeting.mutate(
-      { id: meetingId!, data: submitData },
-      {
-        onSuccess: () => {
-          toast({
-            title: 'Monthly Meeting Updated',
-            description: 'The monthly meeting has been successfully updated.',
-          })
-          navigate(
-            currentSchool?.id
-              ? `/school/${currentSchool.id}/monthly-meetings`
-              : '/monthly-meetings',
-            { state: { activeTab: watchedValues.meeting_type } }
-          )
-          setIsSubmitting(false)
-        },
-        onError: error => {
-          console.error('Failed to update monthly meeting:', error)
-          toast({
-            title: 'Error',
-            description: 'Failed to update the monthly meeting. Please try again.',
-            variant: 'destructive',
-          })
-          setIsSubmitting(false)
-        },
-      }
-    )
-  }
-
-  const handleCancel = () => {
-    const destination = currentSchool?.id
-      ? `/school/${currentSchool.id}/monthly-meetings`
-      : '/monthly-meetings'
-
-    if (isDirty) {
-      setPendingNavigation(destination)
-      setShowLeaveDialog(true)
-    } else {
-      navigate(destination, { state: { activeTab: watchedValues.meeting_type } })
-    }
-  }
-
-  const confirmLeave = () => {
-    setShowLeaveDialog(false)
-    if (pendingNavigation) {
-      navigate(pendingNavigation, { state: { activeTab: watchedValues.meeting_type } })
-    }
+  const goToMeetingsList = () => {
+    saveFieldsNow()
+    navigate(meetingsListPath, { state: { activeTab: watchedValues.meeting_type } })
   }
 
   const hasStudentData = (studentId: string) => {
@@ -266,7 +207,7 @@ const EditMonthlyMeetingContent = () => {
           <Button
             variant='ghost'
             size='sm'
-            onClick={handleCancel}
+            onClick={goToMeetingsList}
             className='text-gray-600 hover:text-gray-900'>
             <ChevronLeft className='w-4 h-4 mr-1' />
             Back
@@ -291,7 +232,7 @@ const EditMonthlyMeetingContent = () => {
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit(onSubmit)} className='space-y-6'>
+              <form onSubmit={event => event.preventDefault()} className='space-y-6'>
                 <div className='space-y-4'>
                   <div className='grid grid-cols-3 gap-4'>
                     <div className='col-span-2 space-y-2'>
@@ -442,18 +383,14 @@ const EditMonthlyMeetingContent = () => {
 
                 <div className='flex justify-end pt-4'>
                   <div className='flex gap-3'>
-                    <Button
-                      type='button'
-                      variant='outline'
-                      onClick={handleCancel}
-                      disabled={isSubmitting}>
+                    <Button type='button' variant='outline' onClick={goToMeetingsList}>
                       Cancel
                     </Button>
                     <Button
-                      type='submit'
+                      type='button'
                       className='bg-blue-600 hover:bg-blue-700'
-                      disabled={isSubmitting}>
-                      {isSubmitting ? 'Updating...' : 'Update Meeting'}
+                      onClick={goToMeetingsList}>
+                      Done
                     </Button>
                   </div>
                 </div>
@@ -478,12 +415,6 @@ const EditMonthlyMeetingContent = () => {
           meetingId={meetingId}
         />
       </div>
-
-      <UnsavedChangesDialog
-        open={showLeaveDialog}
-        onKeepEditing={() => setShowLeaveDialog(false)}
-        onLeave={confirmLeave}
-      />
     </>
   )
 }
