@@ -45,7 +45,7 @@ import EditHearingScreening from './pages/EditHearingScreening'
 import Drafts from './pages/Drafts'
 import Logout from './components/auth/Logout'
 import MonthlyMeetings from './pages/monthly-meetings/MonthlyMeetings'
-import CreateMonthlyMeeting from './pages/monthly-meetings/CreateMonthlyMeeting'
+import StartMonthlyMeeting from './pages/monthly-meetings/StartMonthlyMeeting'
 import EditMonthlyMeeting from './pages/monthly-meetings/EditMonthlyMeeting'
 import Caseload from './pages/Caseload'
 import GoalSheets from './pages/GoalSheets'
@@ -619,7 +619,7 @@ const App = () => (
                     path='/school/:schoolId/monthly-meetings/create'
                     element={
                       <SchoolRouter>
-                        <CreateMonthlyMeeting />
+                        <StartMonthlyMeeting />
                       </SchoolRouter>
                     }
                   />
