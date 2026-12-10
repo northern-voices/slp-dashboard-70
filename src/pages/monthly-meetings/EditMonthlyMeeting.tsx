@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Component } from 'react'
+import React, { useState, useEffect, useRef, Component } from 'react'
 import type { ReactNode } from 'react'
 
 import { useForm, Controller, ControllerRenderProps } from 'react-hook-form'
@@ -26,13 +26,6 @@ import {
 import { Badge } from '@/components/ui/badge'
 import StudentDetailsModal from '@/components/monthly-meetings/StudentDetailsModal'
 import MonthlyMeetingsStudentTable from '@/components/monthly-meetings/MonthlyMeetingStudentTable'
-import MonthlyMeetingDraftPickerDialog from '@/components/monthly-meetings/MonthlyMeetingDraftPickerDialog'
-import {
-  useEditMonthlyMeetingDraft,
-  useDeleteMonthlyMeetingDraft,
-} from '@/hooks/monthly-meetings/use-monthly-meeting-drafts'
-import { useMonthlyMeetingDraftAutosave } from '@/hooks/monthly-meetings/use-monthly-meeting-draft-autosave'
-import type { MonthlyMeetingDraft } from '@/types/monthly-meeting-draft'
 import UnsavedChangesDialog from '@/components/monthly-meetings/UnsavedChangesDialog'
 import { useGetMonthlyMeetingById } from '@/hooks/monthly-meetings/use-monthly-meetings-queries'
 import { useConsentFormPresence } from '@/hooks/students/use-consent-forms'
@@ -77,14 +70,9 @@ const EditMonthlyMeetingContent = () => {
   const [selectedStudent, setSelectedStudent] = useState(null)
   const [attendeeInput, setAttendeeInput] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [showRestoreDialog, setShowRestoreDialog] = useState(false)
   const [showLeaveDialog, setShowLeaveDialog] = useState(false)
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(null)
   const [studentData, setStudentData] = useState<StudentData>({})
-  const [originalData, setOriginalData] = useState<{
-    formData: MeetingFormData
-    studentData: StudentData
-  } | null>(null)
 
   const navigate = useNavigate()
   const { toast } = useToast()
@@ -121,60 +109,19 @@ const EditMonthlyMeetingContent = () => {
     },
   })
 
-  const { data: editDraft, isLoading: isEditDraftLoading } = useEditMonthlyMeetingDraft(meetingId)
-  const { activeDraftId, setActiveDraftId, isLabelCustom, setIsLabelCustom, scheduleSave } =
-    useMonthlyMeetingDraftAutosave({
-      schoolId: currentSchool?.id,
-      meetingId: meetingId ?? null,
-      draftType: 'edit',
-    })
-
-  const deleteDraftMutation = useDeleteMonthlyMeetingDraft()
-
   const watchedValues = watch()
-
-  useEffect(() => {
-    if (isDirty) {
-      scheduleSave(watchedValues, studentData)
-    }
-  }, [watchedValues, studentData, isDirty, scheduleSave])
 
   useWarnBeforeUnload(isDirty)
 
-  const loadDraft = (draft: MonthlyMeetingDraft) => {
-    const sanitized = Object.fromEntries(
-      Object.entries(draft.student_data).map(([id, d]) => [
-        id,
-        { ...d, meeting_notes: d.meeting_notes ?? '' },
-      ])
-    )
-    reset(draft.form_data)
-    setStudentData(sanitized)
-    setActiveDraftId(draft.id)
-    setIsLabelCustom(draft.is_label_custom)
-    setShowRestoreDialog(false)
-  }
-
-  const clearDraft = () => {
-    if (activeDraftId) {
-      deleteDraftMutation.mutate(activeDraftId)
-    }
-  }
-
-  const discardChanges = () => {
-    if (originalData) {
-      reset(originalData.formData)
-      setStudentData(originalData.studentData)
-      clearDraft()
-      setActiveDraftId(null)
-    }
-  }
-
-  // Fetch meeting data
   const { data: meetingData, isLoading, isError } = useGetMonthlyMeetingById(meetingId)
 
+  const hasLoadedSavedMeetingRef = useRef(false)
+
   useEffect(() => {
-    if (!meetingData || isEditDraftLoading) return
+    if (!meetingData) return
+    if (hasLoadedSavedMeetingRef.current) return
+
+    hasLoadedSavedMeetingRef.current = true
 
     const fetchedFormData: MeetingFormData = {
       meeting_title: meetingData.meeting_title || '',
@@ -198,16 +145,9 @@ const EditMonthlyMeetingContent = () => {
       })
     }
 
-    setOriginalData({ formData: fetchedFormData, studentData: fetchedStudentData })
-
-    if (editDraft) {
-      setShowRestoreDialog(true)
-    } else {
-      reset(fetchedFormData)
-      setStudentData(fetchedStudentData)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [meetingData, isEditDraftLoading])
+    reset(fetchedFormData)
+    setStudentData(fetchedStudentData)
+  }, [meetingData, reset, user?.id])
 
   useEffect(() => {
     if (isError) {
@@ -265,7 +205,6 @@ const EditMonthlyMeetingContent = () => {
       { id: meetingId!, data: submitData },
       {
         onSuccess: () => {
-          clearDraft()
           toast({
             title: 'Monthly Meeting Updated',
             description: 'The monthly meeting has been successfully updated.',
@@ -497,25 +436,7 @@ const EditMonthlyMeetingContent = () => {
                   )}
                 </div>
 
-                <div className='flex justify-between pt-4'>
-                  <div>
-                    {isDirty && (
-                      <Button
-                        type='button'
-                        variant='ghost'
-                        onClick={() => {
-                          discardChanges()
-                          toast({
-                            title: 'Draft Discarded',
-                            description: 'Your changes have been discarded.',
-                          })
-                        }}
-                        disabled={isSubmitting}
-                        className='text-red-600 hover:text-red-700 hover:bg-red-50'>
-                        Discard Changes
-                      </Button>
-                    )}
-                  </div>
+                <div className='flex justify-end pt-4'>
                   <div className='flex gap-3'>
                     <Button
                       type='button'
@@ -551,31 +472,6 @@ const EditMonthlyMeetingContent = () => {
         />
       </div>
 
-      <MonthlyMeetingDraftPickerDialog
-        open={showRestoreDialog}
-        mode='edit'
-        drafts={editDraft ? [editDraft] : []}
-        onResume={draft => {
-          loadDraft(draft)
-          toast({
-            title: 'Draft Restored',
-            description: 'Your previous changes have been restored.',
-          })
-        }}
-        onDismiss={() => {
-          if (originalData) {
-            reset(originalData.formData)
-            setStudentData(originalData.studentData)
-          }
-
-          if (editDraft) {
-            setActiveDraftId(editDraft.id)
-            setIsLabelCustom(editDraft.is_label_custom)
-          }
-          setShowRestoreDialog(false)
-        }}
-      />
-
       <UnsavedChangesDialog
         open={showLeaveDialog}
         onKeepEditing={() => setShowLeaveDialog(false)}
@@ -586,9 +482,12 @@ const EditMonthlyMeetingContent = () => {
 }
 
 const EditMonthlyMeeting = () => {
+  const { meetingId } = useParams<{ meetingId: string }>()
+
   return (
     <PageErrorBoundary>
-      <EditMonthlyMeetingContent />
+      {/* A different meeting gets a fresh page, so one meeting's state can never be saved into another */}
+      <EditMonthlyMeetingContent key={meetingId} />
     </PageErrorBoundary>
   )
 }
