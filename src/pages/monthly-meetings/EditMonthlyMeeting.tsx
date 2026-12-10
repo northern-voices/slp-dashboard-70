@@ -41,6 +41,8 @@ interface MeetingFormData {
   meeting_type: string
   additional_notes: string
   action_plan: string
+  topics: string
+  school_visit_purpose: string
 }
 
 class PageErrorBoundary extends Component<
@@ -103,6 +105,8 @@ const EditMonthlyMeetingContent = () => {
       meeting_type: '',
       additional_notes: '',
       action_plan: '',
+      topics: '',
+      school_visit_purpose: '',
     },
   })
 
@@ -130,6 +134,8 @@ const EditMonthlyMeetingContent = () => {
       meeting_type: meetingData.meeting_type || '',
       additional_notes: meetingData.additional_notes || '',
       action_plan: meetingData.action_plan || '',
+      topics: meetingData.topics || '',
+      school_visit_purpose: meetingData.school_visit_purpose || '',
     }
 
     const fetchedStudentData: StudentData = {}
@@ -199,6 +205,8 @@ const EditMonthlyMeetingContent = () => {
     const data = studentData[studentId]
     return data && (data.sessions_attended !== null || (data.meeting_notes ?? '').trim() !== '')
   }
+
+  const hasStudentEntries = Object.keys(studentData).length > 0
 
   return (
     <>
@@ -337,27 +345,56 @@ const EditMonthlyMeetingContent = () => {
                     </div>
                   </div>
 
+                  {/* Coaching Call only */}
+                  {watchedValues.meeting_type === 'coaching_call' && (
+                    <div className='space-y-2'>
+                      <Label htmlFor='topics'>Topics</Label>
+                      <Textarea
+                        id='topics'
+                        {...register('topics')}
+                        placeholder='Topics to be discussed...'
+                        rows={4}
+                      />
+                    </div>
+                  )}
+
+                  {/* School Visit Summary only */}
+                  {watchedValues.meeting_type === 'school_visit_summary' && (
+                    <div className='space-y-2'>
+                      <Label htmlFor='school_visit_purpose'>School Visit Purpose</Label>
+                      <Textarea
+                        id='school_visit_purpose'
+                        {...register('school_visit_purpose')}
+                        placeholder='Purpose of the school visit...'
+                        rows={4}
+                      />
+                    </div>
+                  )}
+
+                  {/* Students for Progress Check-ins, and for older meetings that already have student entries */}
+                  {(watchedValues.meeting_type === 'progress_checkin' || hasStudentEntries) && (
+                    <div className='space-y-2'>
+                      <Label>Students</Label>
+                      <div className='overflow-hidden bg-white border border-gray-200 rounded-lg'>
+                        <MonthlyMeetingsStudentTable
+                          students={students}
+                          isLoading={isLoadingStudents}
+                          studentData={studentData}
+                          onStudentClick={student => {
+                            setSelectedStudent(student)
+                            setShowStudentModal(true)
+                          }}
+                          hasStudentData={hasStudentData}
+                          schoolId={currentSchool?.id}
+                          studentIdsWithConsent={studentIdsWithConsent}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Notes and action plan for every meeting type (unchanged) */}
                   {watchedValues.meeting_type && (
                     <>
-                      {/* Students Table Section */}
-                      <div className='space-y-2'>
-                        <Label>Students</Label>
-                        <div className='overflow-hidden bg-white border border-gray-200 rounded-lg'>
-                          <MonthlyMeetingsStudentTable
-                            students={students}
-                            isLoading={isLoadingStudents}
-                            studentData={studentData}
-                            onStudentClick={student => {
-                              setSelectedStudent(student)
-                              setShowStudentModal(true)
-                            }}
-                            hasStudentData={hasStudentData}
-                            schoolId={currentSchool?.id}
-                            studentIdsWithConsent={studentIdsWithConsent}
-                          />
-                        </div>
-                      </div>
-
                       <div className='space-y-2'>
                         <Label htmlFor='additional_notes'>Additional Notes</Label>
                         <Textarea
