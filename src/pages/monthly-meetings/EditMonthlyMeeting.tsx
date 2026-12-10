@@ -32,6 +32,7 @@ import { useConsentFormPresence } from '@/hooks/students/use-consent-forms'
 import { MeetingTypeBadge } from '@/utils/meetingTypes'
 import { type StudentData, buildStudentUpdates } from '@/api/monthlymeetings'
 import { useWarnBeforeUnload } from '@/hooks/use-warn-before-unload'
+import { useStudentEntryAutosave } from '@/hooks/monthly-meetings/use-student-entry-autosave'
 
 interface MeetingFormData {
   meeting_title: string
@@ -79,6 +80,8 @@ const EditMonthlyMeetingContent = () => {
 
   const { meetingId } = useParams<{ meetingId: string }>()
   const { currentSchool } = useCurrentSchool()
+
+  const { saveStudentNow, markStudentsAsSaved } = useStudentEntryAutosave(meetingId, studentData)
 
   const updateMonthlyMeeting = useUpdateMonthlyMeeting()
   const { data: students = [], isLoading: isLoadingStudents } = useStudentsBySchool(
@@ -147,7 +150,8 @@ const EditMonthlyMeetingContent = () => {
 
     reset(fetchedFormData)
     setStudentData(fetchedStudentData)
-  }, [meetingData, reset, user?.id])
+    markStudentsAsSaved(fetchedStudentData)
+  }, [meetingData, reset, user?.id, markStudentsAsSaved])
 
   useEffect(() => {
     if (isError) {
@@ -462,6 +466,9 @@ const EditMonthlyMeetingContent = () => {
         <StudentDetailsModal
           open={showStudentModal}
           onClose={() => {
+            if (selectedStudent) {
+              saveStudentNow(selectedStudent.id)
+            }
             setShowStudentModal(false)
             setSelectedStudent(null)
           }}
