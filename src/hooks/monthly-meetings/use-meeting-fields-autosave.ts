@@ -14,3 +14,23 @@ export type MeetingFieldValues = {
 }
 
 type SavableField = keyof MonthlyMeetingFields
+
+const toSavableFields = (values: MeetingFieldValues): Partial<MonthlyMeetingFields> => {
+  const savableFields: Partial<MonthlyMeetingFields> = {
+    attendees: values.attendees ?? [],
+    facilitator_id: values.facilitator_id || null,
+    additional_notes: values.additional_notes?.trim() || null,
+    action_plan: values.action_plan?.trim() || null,
+  }
+
+  const trimmedTitle = values.meeting_title?.trim()
+  if (trimmedTitle) {
+    savableFields.meeting_title = trimmedTitle
+  }
+
+  if (values.meeting_date) {
+    savableFields.meeting_date = values.meeting_date
+  }
+
+  return savableFields
+}
