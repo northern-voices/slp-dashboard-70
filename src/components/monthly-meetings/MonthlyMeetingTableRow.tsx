@@ -10,6 +10,7 @@ import {
 import { ResponsiveTableRow, TableCell } from '@/components/ui/responsive-table'
 import { Eye, Mail, MoreHorizontal, Trash2 } from 'lucide-react'
 import { format } from 'date-fns'
+import { parseDateSafely } from '@/utils/dateUtils'
 
 interface MonthlyMeetingTableRowProps {
   meeting: MonthlyMeeting
@@ -73,7 +74,7 @@ const MonthlyMeetingTableRow = ({
           <div className='text-sm text-gray-600 space-y-1'>
             <p>
               <span className='font-medium'>Date:</span>{' '}
-              {format(new Date(meeting.meeting_date), 'MMM d, yyyy')}
+              {format(parseDateSafely(meeting.meeting_date), 'MMM d, yyyy')}
             </p>
             <p>
               <span className='font-medium'>Attendees:</span> {attendeesText}
@@ -103,8 +104,8 @@ const MonthlyMeetingTableRow = ({
       </TableCell>
 
       <TableCell className='max-w-0'>
-        <div className='truncate' title={format(new Date(meeting.meeting_date), 'MMM d, yyyy')}>
-          {format(new Date(meeting.meeting_date), 'MMM d, yyyy')}
+        <div className='truncate' title={format(parseDateSafely(meeting.meeting_date), 'MMM d, yyyy')}>
+          {format(parseDateSafely(meeting.meeting_date), 'MMM d, yyyy')}
         </div>
       </TableCell>
       <TableCell className='max-w-0'>
