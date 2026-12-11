@@ -28,6 +28,11 @@ type UpdateStudentUpdateInput = {
 
 const meetingByIdKey = (meetingId: string) => ['monthly-meetings', 'by-id', meetingId]
 
+// Autosaves retry quick network blips on their own (after about 1s, then 2s). Repeating a save
+// is safe because it writes the same values again (an upsert, update or delete), so it can't
+// create duplicates. While the browser is offline, TanStack pauses the save until it reconnects.
+const AUTOSAVE_RETRY_COUNT = 2
+
 const updateCachedMeeting = (
   queryClient: QueryClient,
   meetingId: string,
@@ -240,6 +245,8 @@ export const useSaveStudentUpdate = () => {
   return useMutation<StudentUpdate | null, Error, SaveStudentUpdateInput>({
     mutationFn: input => monthlyMeetingsApi.saveStudentUpdate(input),
 
+    retry: AUTOSAVE_RETRY_COUNT,
+
     onMutate: async input => {
       // Stop an in-flight refetch from landing after this save with older data
       await queryClient.cancelQueries({ queryKey: meetingByIdKey(input.monthly_meeting_id) })
@@ -289,6 +296,8 @@ export const useUpdateMeetingFields = () => {
 
   return useMutation<void, Error, { id: string; fields: Partial<MonthlyMeetingFields> }>({
     mutationFn: ({ id, fields }) => monthlyMeetingsApi.updateMeetingFields(id, fields),
+
+    retry: AUTOSAVE_RETRY_COUNT,
 
     onMutate: async ({ id, fields }) => {
       await queryClient.cancelQueries({ queryKey: meetingByIdKey(id) })
