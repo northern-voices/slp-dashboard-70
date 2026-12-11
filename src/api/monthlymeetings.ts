@@ -79,19 +79,6 @@ export type StudentData = Record<
   }
 >
 
-export const buildStudentUpdates = (studentData: StudentData) =>
-  Object.entries(studentData)
-    .filter(
-      ([_, d]) =>
-        d.sessions_attended !== null || d.sessions_absent !== null || d.meeting_notes.trim() !== ''
-    )
-    .map(([student_id, d]) => ({
-      student_id,
-      sessions_attended: d.sessions_attended,
-      sessions_absent: d.sessions_absent,
-      meeting_notes: d.meeting_notes.trim() || null,
-    }))
-
 export type StudentUpdatePayload = {
   student_id: string
   sessions_attended?: number | null
@@ -537,68 +524,6 @@ export const monthlyMeetingsApi = {
       return transformMonthlyMeeting(completeMeeting)
     } catch (error) {
       console.error('Error creating monthly meeting:', error)
-      throw error
-    }
-  },
-
-  updateMonthlyMeeting: async (
-    id: string,
-    data: Partial<MonthlyMeetingPayload>
-  ): Promise<MonthlyMeeting> => {
-    try {
-      // Extract student_updates from data
-      const { student_updates, ...meetingData } = data
-
-      // Update the meeting itself
-      const { data: updatedMeeting, error } = await supabase
-        .from('monthly_meetings')
-        .update(meetingData)
-        .eq('id', id)
-        .select()
-        .single()
-
-      if (error) throw error
-
-      // Handle student updates if provided
-      if (student_updates !== undefined) {
-        // Delete existing student updates for this meeting
-        const { error: deleteError } = await supabase
-          .from('monthly_meeting_student_updates')
-          .delete()
-          .eq('monthly_meeting_id', id)
-
-        if (deleteError) throw deleteError
-
-        // Insert new student updates if there are any
-        if (student_updates.length > 0) {
-          const studentUpdateData = student_updates.map(update => ({
-            monthly_meeting_id: id,
-            student_id: update.student_id,
-            sessions_attended: update.sessions_attended || null,
-            sessions_absent: update.sessions_absent || null,
-            meeting_notes: update.meeting_notes || null,
-          }))
-
-          const { error: insertError } = await supabase
-            .from('monthly_meeting_student_updates')
-            .insert(studentUpdateData)
-
-          if (insertError) throw insertError
-        }
-      }
-
-      // Fetch the complete updated meeting with all relations
-      const { data: completeMeeting, error: fetchError } = await supabase
-        .from('monthly_meetings')
-        .select(MONTHLY_MEETING_SELECT)
-        .eq('id', id)
-        .single()
-
-      if (fetchError) throw fetchError
-
-      return transformMonthlyMeeting(completeMeeting)
-    } catch (error) {
-      console.error('Error updating monthly meeting:', error)
       throw error
     }
   },
