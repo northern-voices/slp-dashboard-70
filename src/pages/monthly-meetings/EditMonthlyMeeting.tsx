@@ -29,9 +29,11 @@ import { useGetMonthlyMeetingById } from '@/hooks/monthly-meetings/use-monthly-m
 import { useConsentFormPresence } from '@/hooks/students/use-consent-forms'
 import { MeetingTypeBadge } from '@/utils/meetingTypes'
 import { type StudentData } from '@/api/monthlymeetings'
-import { useWarnBeforeUnload } from '@/hooks/use-warn-before-unload'
 import { useStudentEntryAutosave } from '@/hooks/monthly-meetings/use-student-entry-autosave'
 import { useMeetingFieldsAutosave } from '@/hooks/monthly-meetings/use-meeting-fields-autosave'
+import { useSaveBeforeLeaving } from '@/hooks/monthly-meetings/use-save-before-leaving'
+import { useOnlineStatus } from '@/hooks/use-online-status'
+import SaveStatusIndicator from '@/components/monthly-meetings/SaveStatusIndicator'
 
 interface MeetingFormData {
   meeting_title: string
@@ -79,7 +81,14 @@ const EditMonthlyMeetingContent = () => {
   const { meetingId } = useParams<{ meetingId: string }>()
   const { currentSchool } = useCurrentSchool()
 
-  const { saveStudentNow, markStudentsAsSaved } = useStudentEntryAutosave(meetingId, studentData)
+  const {
+    saveStudentNow,
+    markStudentsAsSaved,
+    flushPendingSaves: flushStudentSaves,
+    hasUnsavedChanges: hasUnsavedStudentChanges,
+    isSaving: isSavingStudents,
+    hasFailedSave: hasFailedStudentSave,
+  } = useStudentEntryAutosave(meetingId, studentData)
 
   const { data: students = [], isLoading: isLoadingStudents } = useStudentsBySchool(
     currentSchool?.id
@@ -90,13 +99,7 @@ const EditMonthlyMeetingContent = () => {
   const studentIds = students.map(student => student.id)
   const { data: studentIdsWithConsent = [] } = useConsentFormPresence(studentIds)
 
-  const {
-    register,
-    control,
-    reset,
-    watch,
-    formState: { isDirty },
-  } = useForm<MeetingFormData>({
+  const { register, control, reset, watch } = useForm<MeetingFormData>({
     defaultValues: {
       meeting_title: '',
       facilitator_id: user?.id || '',
@@ -112,9 +115,24 @@ const EditMonthlyMeetingContent = () => {
 
   const watchedValues = watch()
 
-  const { saveFieldsNow, markFieldsAsSaved } = useMeetingFieldsAutosave(meetingId, watchedValues)
+  const {
+    saveFieldsNow,
+    markFieldsAsSaved,
+    hasUnsavedChanges: hasUnsavedFieldChanges,
+    isSaving: isSavingFields,
+    hasFailedSave: hasFailedFieldsSave,
+  } = useMeetingFieldsAutosave(meetingId, watchedValues)
 
-  useWarnBeforeUnload(isDirty)
+  const flushAllSaves = () => {
+    flushStudentSaves()
+    saveFieldsNow()
+  }
+
+  const hasAnyUnsavedChanges = () => hasUnsavedStudentChanges() || hasUnsavedFieldChanges()
+
+  useSaveBeforeLeaving(flushAllSaves, hasAnyUnsavedChanges)
+
+  const isOnline = useOnlineStatus()
 
   const { data: meetingData, isLoading, isError } = useGetMonthlyMeetingById(meetingId)
 
@@ -222,6 +240,15 @@ const EditMonthlyMeetingContent = () => {
           </Button>
           <div className='w-px h-4 bg-gray-300' />
           <h1 className='text-2xl font-semibold text-gray-900'>Edit Monthly Meeting</h1>
+          {!isLoading && (
+            <div className='ml-auto'>
+              <SaveStatusIndicator
+                isSaving={isSavingStudents || isSavingFields}
+                hasFailedSave={hasFailedStudentSave || hasFailedFieldsSave}
+                isOnline={isOnline}
+              />
+            </div>
+          )}
         </div>
 
         <Card>
