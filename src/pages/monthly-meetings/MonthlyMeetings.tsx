@@ -9,6 +9,7 @@ import MonthlyMeetingsTable from '@/components/monthly-meetings/MonthlyMeetingsT
 import AttendanceSheetsSection from '@/components/caseload/AttendanceSheetsSection'
 import { useMonthlyMeetingsBySchool } from '@/hooks/monthly-meetings/use-monthly-meetings-queries'
 import { getCurrentAcademicYear } from '@/lib/academicYear'
+import { parseDateSafely } from '@/utils/dateUtils'
 
 const buttonLabels: Record<string, string> = {
   progress_checkin: 'Create Monthly Meeting',
@@ -33,7 +34,7 @@ const MonthlyMeetingsContent = () => {
     const currentYear = getCurrentAcademicYear()
     const years = new Set<string>()
     meetings.forEach(meeting => {
-      const year = getCurrentAcademicYear(new Date(meeting.meeting_date))
+      const year = getCurrentAcademicYear(parseDateSafely(meeting.meeting_date))
       if (year !== currentYear) years.add(year)
     })
 
