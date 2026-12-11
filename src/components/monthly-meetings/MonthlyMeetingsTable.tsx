@@ -28,6 +28,7 @@ import MonthlyMeetingDeleteDialog from '@/components/monthly-meetings/MonthlyMee
 import MonthlyMeetingsSendReportDialog from '@/components/monthly-meetings/MonthlyMeetingsSendReportDialog'
 import SortControls, { SortOption } from '@/components/ui/SortControls'
 import { matchesDateRangeFilter } from '@/lib/screeningDateRangeFilter'
+import { parseDateSafely } from '@/utils/dateUtils'
 
 interface MonthlyMeetingsTableProps {
   searchTerm: string
@@ -85,7 +86,7 @@ const MonthlyMeetingsTable = ({
 
     const matchesType = meeting.meeting_type === meetingTypeFilter
 
-    const meetingDate = new Date(meeting.meeting_date)
+    const meetingDate = parseDateSafely(meeting.meeting_date)
     const matchesDateRange = matchesDateRangeFilter(meetingDate, dateRangeFilter)
 
     return matchesSearch && matchesFacilitator && matchesDateRange && matchesType
@@ -96,8 +97,8 @@ const MonthlyMeetingsTable = ({
     switch (sortField) {
       case 'meeting_date':
         return sortOrder === 'asc'
-          ? new Date(a.meeting_date).getTime() - new Date(b.meeting_date).getTime()
-          : new Date(b.meeting_date).getTime() - new Date(a.meeting_date).getTime()
+          ? parseDateSafely(a.meeting_date).getTime() - parseDateSafely(b.meeting_date).getTime()
+          : parseDateSafely(b.meeting_date).getTime() - parseDateSafely(a.meeting_date).getTime()
       case 'meeting_title':
         return sortOrder === 'asc'
           ? (a.meeting_title || '').localeCompare(b.meeting_title || '')
