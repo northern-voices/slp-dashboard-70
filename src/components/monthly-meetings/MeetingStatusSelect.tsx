@@ -1,12 +1,12 @@
-import { ChevronDown } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import type { MeetingStatus } from '@/api/monthlymeetings'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import MeetingStatusBadge from '@/components/monthly-meetings/MeetingStatusBadge'
 import { useSetMeetingStatus } from '@/hooks/monthly-meetings/use-monthly-meetings-mutations'
 import { useToast } from '@/hooks/use-toast'
@@ -16,17 +16,23 @@ interface MeetingStatusSelectProps {
   status: MeetingStatus
 }
 
+const MEETING_STATUS_OPTIONS: { value: MeetingStatus; label: string }[] = [
+  { value: 'in_progress', label: 'In progress' },
+  { value: 'complete', label: 'Complete' },
+]
+
 const isMeetingStatus = (value: string): value is MeetingStatus =>
   value === 'in_progress' || value === 'complete'
 
 // Lets users change status straight from a list. No form is open here, so there are no
 // pending saves to wait for. The Edit page's Finish button handles that case itself.
+// Styled like the inline Program/Result selectors in ScreeningsTable.
 const MeetingStatusSelect = ({ meetingId, status }: MeetingStatusSelectProps) => {
   const { toast } = useToast()
   const { mutateAsync: setMeetingStatus, isPending: isUpdatingStatus } = useSetMeetingStatus()
 
   const changeStatus = async (selectedValue: string) => {
-    // Radix hands back a plain string, so confirm it's one of our two statuses
+    // Select hands back a plain string, so confirm it's one of our two statuses
     if (!isMeetingStatus(selectedValue)) return
     if (selectedValue === status) return
 
@@ -47,25 +53,25 @@ const MeetingStatusSelect = ({ meetingId, status }: MeetingStatusSelectProps) =>
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        disabled={isUpdatingStatus}
+    <Select value={status} onValueChange={changeStatus} disabled={isUpdatingStatus}>
+      <SelectTrigger
         aria-label='Change meeting status'
-        className='inline-flex items-center gap-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50'>
-        <MeetingStatusBadge status={status} showWhenComplete />
-        <ChevronDown className='w-3.5 h-3.5 text-gray-500' />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align='start' className='bg-white'>
-        <DropdownMenuRadioGroup value={status} onValueChange={changeStatus}>
-          <DropdownMenuRadioItem value='in_progress'>
-            <MeetingStatusBadge status='in_progress' />
-          </DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value='complete'>
-            <MeetingStatusBadge status='complete' showWhenComplete />
-          </DropdownMenuRadioItem>
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        className='w-full h-8 p-0 border-none hover:bg-transparent focus:ring-0'>
+        <SelectValue placeholder='Select status'>
+          <div className='flex items-center gap-2'>
+            {isUpdatingStatus && <Loader2 className='w-3 h-3 text-blue-600 animate-spin' />}
+            <MeetingStatusBadge status={status} showWhenComplete />
+          </div>
+        </SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        {MEETING_STATUS_OPTIONS.map(option => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   )
 }
 
