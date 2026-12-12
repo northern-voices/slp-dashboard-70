@@ -56,7 +56,7 @@ const MeetingStatusSelect = ({ meetingId, status }: MeetingStatusSelectProps) =>
     <Select value={status} onValueChange={changeStatus} disabled={isUpdatingStatus}>
       <SelectTrigger
         aria-label='Change meeting status'
-        className='w-full h-8 p-0 border-none hover:bg-transparent focus:ring-0'>
+        className='w-auto h-8 gap-1 p-0 border-none hover:bg-transparent focus:ring-0'>
         <SelectValue placeholder='Select status'>
           <div className='flex items-center gap-2'>
             {isUpdatingStatus && <Loader2 className='w-3 h-3 text-blue-600 animate-spin' />}
