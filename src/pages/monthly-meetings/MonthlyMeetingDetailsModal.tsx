@@ -11,6 +11,7 @@ import { MonthlyMeeting } from '@/api/monthlymeetings'
 import { schoolGradesApi, type SchoolGrade } from '@/api/schoolGrades'
 import { parseDateSafely } from '@/utils/dateUtils'
 import { MeetingTypeBadge } from '@/utils/meetingTypes'
+import MeetingStatusBadge from '@/components/monthly-meetings/MeetingStatusBadge'
 
 interface MonthlyMeetingDetailsModalProps {
   isOpen: boolean
@@ -108,6 +109,7 @@ const MonthlyMeetingDetailsModal = ({
                 </div>
                 <div className='flex items-center gap-2 ml-6'>
                   <MeetingTypeBadge type={meeting.meeting_type} />
+                  <MeetingStatusBadge status={meeting.status} />
                 </div>
                 <div className='flex items-center gap-2 ml-6'>
                   <Calendar className='w-4 h-4 text-gray-500' />
