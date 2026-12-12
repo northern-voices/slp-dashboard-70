@@ -30,6 +30,7 @@ import MultiEmailInput from '@/components/reports/shared/MultiEmailInput'
 import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
 import ReportPasswordInput from '@/components/reports/shared/ReportPasswordInput'
 import { useDefaultReportPassword } from '@/hooks/useDefaultReportPassword'
+import InProgressReportWarning from '@/components/monthly-meetings/InProgressReportWarning'
 
 interface MonthlyMeetingBulkActionsProps {
   selectedCount: number
@@ -242,6 +243,8 @@ const MonthlyMeetingBulkActions = ({
             </DialogDescription>
           </DialogHeader>
           <div className='py-4 space-y-4'>
+            <InProgressReportWarning meetings={selectedMeetings} />
+
             <MultiEmailInput
               recipientEmails={bulkEmails}
               onChange={setBulkEmails}
