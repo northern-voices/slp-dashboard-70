@@ -30,8 +30,8 @@ const MonthlyMeetingTableRow = ({
   onSendReport,
   onDelete,
 }: MonthlyMeetingTableRowProps) => {
-  // Attendees are optional, so show 'N/A' like the facilitator does instead of a blank
-  const attendeesText = meeting.attendees.length > 0 ? meeting.attendees.join(', ') : 'N/A'
+  // Attendees are optional, so show '-' like the facilitator does instead of a blank
+  const attendeesText = meeting.attendees.length > 0 ? meeting.attendees.join(', ') : '-'
 
   const menuItems = (
     <DropdownMenuContent align='end' className='bg-white'>
@@ -88,7 +88,7 @@ const MonthlyMeetingTableRow = ({
               <span className='font-medium'>Facilitator:</span>{' '}
               {meeting.facilitator
                 ? `${meeting.facilitator.first_name} ${meeting.facilitator.last_name}`
-                : 'N/A'}
+                : '-'}
             </p>
           </div>
         </div>
@@ -125,7 +125,7 @@ const MonthlyMeetingTableRow = ({
         <div className='truncate'>
           {meeting.facilitator
             ? `${meeting.facilitator.first_name} ${meeting.facilitator.last_name}`
-            : 'N/A'}
+            : '-'}
         </div>
       </TableCell>
       <TableCell>
