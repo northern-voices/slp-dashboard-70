@@ -364,7 +364,8 @@ const MonthlyMeetingsStudentTable = ({
 
                 <TableHead className='w-[90px] text-center'>Consent</TableHead>
 
-                <TableHead className='w-[220px]'>Speech EA</TableHead>
+                {/* Fits a name like "TestEA Caseload" with the arrow just after it */}
+                <TableHead className='w-[170px]'>Speech EA</TableHead>
 
                 <TableHead className='w-[60px] text-center'></TableHead>
 
