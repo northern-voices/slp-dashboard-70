@@ -503,8 +503,9 @@ export const monthlyMeetingsApi = {
         const studentUpdateData = data.student_updates.map(update => ({
           monthly_meeting_id: newMeeting.id,
           student_id: update.student_id,
-          sessions_attended: update.sessions_attended || null,
-          sessions_absent: update.sessions_absent || null,
+          // ?? keeps a real 0 ("attended no sessions"); || would turn it into blank
+          sessions_attended: update.sessions_attended ?? null,
+          sessions_absent: update.sessions_absent ?? null,
           meeting_notes: update.meeting_notes || null,
         }))
 
@@ -547,7 +548,7 @@ export const monthlyMeetingsApi = {
         .insert({
           monthly_meeting_id: data.monthly_meeting_id,
           student_id: data.student_id,
-          sessions_attended: data.sessions_attended || null,
+          sessions_attended: data.sessions_attended ?? null,
           meeting_notes: data.meeting_notes || null,
         })
         .select(
