@@ -1,20 +1,17 @@
-import { MonthlyMeeting, type MeetingStatus } from '@/api/monthlymeetings'
+import { MonthlyMeeting } from '@/api/monthlymeetings'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { ResponsiveTableRow, TableCell } from '@/components/ui/responsive-table'
-import { CheckCircle2, Eye, Mail, MoreHorizontal, RotateCcw, Trash2 } from 'lucide-react'
+import { Eye, Mail, MoreHorizontal, Trash2 } from 'lucide-react'
 import { format } from 'date-fns'
 import { parseDateSafely } from '@/utils/dateUtils'
-import MeetingStatusBadge from '@/components/monthly-meetings/MeetingStatusBadge'
-import { useSetMeetingStatus } from '@/hooks/monthly-meetings/use-monthly-meetings-mutations'
-import { useToast } from '@/hooks/use-toast'
+import MeetingStatusSelect from '@/components/monthly-meetings/MeetingStatusSelect'
 
 interface MonthlyMeetingTableRowProps {
   meeting: MonthlyMeeting
@@ -36,33 +33,6 @@ const MonthlyMeetingTableRow = ({
   // Attendees are optional, so show 'N/A' like the facilitator does instead of a blank
   const attendeesText = meeting.attendees.length > 0 ? meeting.attendees.join(', ') : 'N/A'
 
-  const { toast } = useToast()
-  const { mutateAsync: setMeetingStatus, isPending: isUpdatingStatus } = useSetMeetingStatus()
-
-  const isMeetingComplete = meeting.status === 'complete'
-
-  // From the list there are no unsaved edits to flush, so switching status is safe here.
-  // The Edit page has its own Finish button that waits for pending saves first.
-  const toggleMeetingStatus = async () => {
-    const newStatus: MeetingStatus = isMeetingComplete ? 'in_progress' : 'complete'
-
-    try {
-      await setMeetingStatus({ id: meeting.id, status: newStatus })
-    } catch {
-      toast({
-        title: "Couldn't change the meeting status",
-        description: 'Please try again.',
-        variant: 'destructive',
-      })
-      return
-    }
-
-    const successTitle = isMeetingComplete
-      ? 'Meeting marked as in progress'
-      : 'Meeting marked as complete'
-    toast({ title: successTitle })
-  }
-
   const menuItems = (
     <DropdownMenuContent align='end' className='bg-white'>
       <DropdownMenuItem onClick={() => onViewDetails(meeting)}>
@@ -73,20 +43,6 @@ const MonthlyMeetingTableRow = ({
         <Mail className='w-4 h-4 mr-2' />
         Send Report
       </DropdownMenuItem>
-      <DropdownMenuItem onClick={toggleMeetingStatus} disabled={isUpdatingStatus}>
-        {isMeetingComplete ? (
-          <>
-            <RotateCcw className='w-4 h-4 mr-2' />
-            Mark as in progress
-          </>
-        ) : (
-          <>
-            <CheckCircle2 className='w-4 h-4 mr-2' />
-            Mark as complete
-          </>
-        )}
-      </DropdownMenuItem>
-      <DropdownMenuSeparator />
       <DropdownMenuItem className='text-red-600' onClick={() => onDelete(meeting)}>
         <Trash2 className='w-4 h-4 mr-2' />
         Delete
@@ -123,7 +79,7 @@ const MonthlyMeetingTableRow = ({
             </p>
             <p className='flex items-center gap-1'>
               <span className='font-medium'>Status:</span>
-              <MeetingStatusBadge status={meeting.status} showWhenComplete />
+              <MeetingStatusSelect meetingId={meeting.id} status={meeting.status} />
             </p>
             <p>
               <span className='font-medium'>Attendees:</span> {attendeesText}
@@ -158,7 +114,7 @@ const MonthlyMeetingTableRow = ({
         </div>
       </TableCell>
       <TableCell>
-        <MeetingStatusBadge status={meeting.status} showWhenComplete />
+        <MeetingStatusSelect meetingId={meeting.id} status={meeting.status} />
       </TableCell>
       <TableCell className='max-w-0'>
         <div className='truncate' title={attendeesText}>
