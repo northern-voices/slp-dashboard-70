@@ -24,7 +24,11 @@ interface MultiselectProps {
   emptyMessage?: string
   showSelectAll?: boolean
   showClearAll?: boolean
+  // For options stored as ids (e.g. staff ids), turns each one into the text shown and searched
+  getOptionLabel?: (option: string) => string
 }
+
+const showOptionAsIs = (option: string) => option
 
 const Multiselect = ({
   options,
@@ -37,6 +41,7 @@ const Multiselect = ({
   emptyMessage = 'No items found.',
   showSelectAll = true,
   showClearAll = true,
+  getOptionLabel = showOptionAsIs,
 }: MultiselectProps) => {
   const [open, setOpen] = useState(false)
 
@@ -63,7 +68,9 @@ const Multiselect = ({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
+        {/* type='button' so opening it inside a form doesn't submit the form */}
         <Button
+          type='button'
           variant='outline'
           role='combobox'
           aria-expanded={open}
@@ -75,7 +82,7 @@ const Multiselect = ({
               <>
                 {selected.map(item => (
                   <Badge key={item} variant='secondary' className='text-xs px-2 py-1'>
-                    {item}
+                    {getOptionLabel(item)}
                   </Badge>
                 ))}
               </>
@@ -113,17 +120,22 @@ const Multiselect = ({
                   <div className='border-b border-gray-200 my-1' />
                 </>
               )}
-              {options.map(option => (
-                <CommandItem key={option} value={option} onSelect={() => handleSelect(option)}>
-                  <Check
-                    className={cn(
-                      'mr-2 h-4 w-4',
-                      selected.includes(option) ? 'opacity-100' : 'opacity-0'
-                    )}
-                  />
-                  {option}
-                </CommandItem>
-              ))}
+              {options.map(option => {
+                const label = getOptionLabel(option)
+
+                // cmdk searches by `value`, so it gets the label; the click still uses the option
+                return (
+                  <CommandItem key={option} value={label} onSelect={() => handleSelect(option)}>
+                    <Check
+                      className={cn(
+                        'mr-2 h-4 w-4',
+                        selected.includes(option) ? 'opacity-100' : 'opacity-0'
+                      )}
+                    />
+                    {label}
+                  </CommandItem>
+                )
+              })}
             </CommandGroup>
           </CommandList>
         </Command>
