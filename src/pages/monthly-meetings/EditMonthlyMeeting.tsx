@@ -34,6 +34,8 @@ import { useMeetingFieldsAutosave } from '@/hooks/monthly-meetings/use-meeting-f
 import { useSaveBeforeLeaving } from '@/hooks/monthly-meetings/use-save-before-leaving'
 import { useOnlineStatus } from '@/hooks/use-online-status'
 import SaveStatusIndicator from '@/components/monthly-meetings/SaveStatusIndicator'
+import MeetingStatusBadge from '@/components/monthly-meetings/MeetingStatusBadge'
+import { useSetMeetingStatus } from '@/hooks/monthly-meetings/use-monthly-meetings-mutations'
 
 interface MeetingFormData {
   meeting_title: string
@@ -219,6 +221,53 @@ const EditMonthlyMeetingContent = () => {
     navigate(meetingsListPath, { state: { activeTab: watchedValues.meeting_type } })
   }
 
+  const { mutateAsync: setMeetingStatus, isPending: isUpdatingStatus } = useSetMeetingStatus()
+
+  const isMeetingComplete = meetingData?.status === 'complete'
+  const hasFailedAnySave = hasFailedStudentSave || hasFailedFieldsSave
+
+  const finishMeeting = async () => {
+    // Retries stop once the page closes, so don't let someone leave a meeting marked
+    // complete while some of its notes still haven't reached the server
+    if (hasFailedAnySave) {
+      toast({
+        title: "Some changes haven't saved yet",
+        description: 'Wait for "All changes saved", then finish the meeting.',
+        variant: 'destructive',
+      })
+      return
+    }
+
+    // Send anything typed in the last second before the status change
+    flushAllSaves()
+
+    try {
+      await setMeetingStatus({ id: meetingId, status: 'complete' })
+    } catch {
+      toast({
+        title: "Couldn't finish the meeting",
+        description: 'Your notes are saved. Please try Finish meeting again.',
+        variant: 'destructive',
+      })
+      return
+    }
+
+    toast({ title: 'Meeting finished' })
+    goToMeetingsList()
+  }
+
+  const reopenMeeting = async () => {
+    try {
+      await setMeetingStatus({ id: meetingId, status: 'in_progress' })
+    } catch {
+      toast({
+        title: "Couldn't mark the meeting as in progress",
+        description: 'Please try again.',
+        variant: 'destructive',
+      })
+    }
+  }
+
   const hasStudentData = (studentId: string) => {
     const data = studentData[studentId]
     return data && (data.sessions_attended !== null || (data.meeting_notes ?? '').trim() !== '')
@@ -240,6 +289,7 @@ const EditMonthlyMeetingContent = () => {
           </Button>
           <div className='w-px h-4 bg-gray-300' />
           <h1 className='text-2xl font-semibold text-gray-900'>Edit Monthly Meeting</h1>
+          {meetingData && <MeetingStatusBadge status={meetingData.status} showWhenComplete />}
           {!isLoading && (
             <div className='ml-auto'>
               <SaveStatusIndicator
@@ -446,17 +496,37 @@ const EditMonthlyMeetingContent = () => {
                 </div>
 
                 <div className='flex justify-end pt-4'>
-                  <div className='flex gap-3'>
-                    <Button type='button' variant='outline' onClick={goToMeetingsList}>
-                      Cancel
-                    </Button>
-                    <Button
-                      type='button'
-                      className='bg-blue-600 hover:bg-blue-700'
-                      onClick={goToMeetingsList}>
-                      Done
-                    </Button>
-                  </div>
+                  {isMeetingComplete ? (
+                    <div className='flex gap-3'>
+                      <Button
+                        type='button'
+                        variant='outline'
+                        onClick={reopenMeeting}
+                        disabled={isUpdatingStatus}>
+                        Mark as in progress
+                      </Button>
+                      <Button
+                        type='button'
+                        className='bg-blue-600 hover:bg-blue-700'
+                        onClick={goToMeetingsList}>
+                        Done
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className='flex gap-3'>
+                      {/* Everything autosaves, so leaving keeps the meeting In progress to finish later */}
+                      <Button type='button' variant='outline' onClick={goToMeetingsList}>
+                        Save and finish later
+                      </Button>
+                      <Button
+                        type='button'
+                        className='bg-blue-600 hover:bg-blue-700'
+                        onClick={finishMeeting}
+                        disabled={isUpdatingStatus}>
+                        Finish meeting
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </form>
             )}
