@@ -266,15 +266,32 @@ export const consentFormsApi = {
     studentIds: string[]
   ): Promise<{ student_id: string; consent_purpose: string; consent_date: string }[]> => {
     if (studentIds.length === 0) return []
+
+    // The ids go in the request URL, and Supabase rejects very long URLs with a 400.
+    // A whole large school (~650+ students) went over that, so its consent indicators
+    // all disappeared. 150 ids keeps each URL around 6k characters, well under the limit.
+    const BATCH_SIZE = 150
+
+    const idBatches: string[][] = []
+    for (let start = 0; start < studentIds.length; start += BATCH_SIZE) {
+      idBatches.push(studentIds.slice(start, start + BATCH_SIZE))
+    }
+
     try {
-      const { data, error } = await supabase
-        .from('consent_forms')
-        .select('student_id, consent_purpose, consent_date')
-        .in('student_id', studentIds)
+      const batchResults = await Promise.all(
+        idBatches.map(async idBatch => {
+          const { data, error } = await supabase
+            .from('consent_forms')
+            .select('student_id, consent_purpose, consent_date')
+            .in('student_id', idBatch)
 
-      if (error) throw error
+          if (error) throw error
 
-      return data || []
+          return data || []
+        })
+      )
+
+      return batchResults.flat()
     } catch (error) {
       console.error('Error fetching consent form presence:', error)
       throw error
