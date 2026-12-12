@@ -6,6 +6,7 @@ import {
   MonthlyMeeting,
   MonthlyMeetingPayload,
   StudentUpdate,
+  type MeetingStatus,
   type SaveStudentUpdateInput,
   type MonthlyMeetingFields,
 } from '@/api/monthlymeetings'
@@ -276,6 +277,25 @@ export const useUpdateMeetingFields = () => {
 
     onError: error => {
       console.error('Failed to save meeting fields:', error)
+    },
+  })
+}
+
+export const useSetMeetingStatus = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation<void, Error, { id: string; status: MeetingStatus }>({
+    mutationFn: ({ id, status }) => monthlyMeetingsApi.setMeetingStatus(id, status),
+
+    onSuccess: (_result, { id, status }) => {
+      updateCachedMeeting(queryClient, id, meeting => ({ ...meeting, status }))
+
+      // The list badge, student profile labels and report warnings all read status
+      invalidateMeetingLists(queryClient)
+    },
+
+    onError: error => {
+      console.error('Failed to update meeting status:', error)
     },
   })
 }
