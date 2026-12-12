@@ -35,6 +35,12 @@ const MeetingStudentFilters = ({
     return speechEAs.find(ea => ea.id === option)?.name ?? 'Unknown EA'
   }
 
+  // The chips above already name each EA, so the dropdown just says how many are picked
+  const getEASummary = (selected: string[]): string => {
+    if (selected.length === 1) return getEALabel(selected[0])
+    return `${selected.length} EAs selected`
+  }
+
   const removeEA = (eaToRemove: string) => {
     onSelectedEAsChange(selectedEAs.filter(ea => ea !== eaToRemove))
   }
@@ -114,6 +120,7 @@ const MeetingStudentFilters = ({
                   selected={selectedEAs}
                   onChange={onSelectedEAsChange}
                   getOptionLabel={getEALabel}
+                  getSelectedSummary={getEASummary}
                   placeholder='All EAs'
                   searchPlaceholder='Search EAs...'
                   emptyMessage='No EAs found.'
