@@ -61,7 +61,6 @@ const MonthlyMeetingTableRow = ({
                 onCheckedChange={checked => onSelect(meeting, checked as boolean)}
               />
               <h3 className='font-medium'>{meeting.meeting_title}</h3>
-              <MeetingStatusBadge status={meeting.status} />
             </div>
 
             <DropdownMenu>
@@ -77,6 +76,10 @@ const MonthlyMeetingTableRow = ({
             <p>
               <span className='font-medium'>Date:</span>{' '}
               {format(parseDateSafely(meeting.meeting_date), 'MMM d, yyyy')}
+            </p>
+            <p className='flex items-center gap-1'>
+              <span className='font-medium'>Status:</span>
+              <MeetingStatusBadge status={meeting.status} showWhenComplete />
             </p>
             <p>
               <span className='font-medium'>Attendees:</span> {attendeesText}
@@ -98,11 +101,8 @@ const MonthlyMeetingTableRow = ({
         />
       </TableCell>
       <TableCell className='max-w-0'>
-        <div className='flex items-center gap-2 min-w-0'>
-          <div className='font-medium text-base truncate' title={meeting.meeting_title}>
-            {meeting.meeting_title}
-          </div>
-          <MeetingStatusBadge status={meeting.status} />
+        <div className='font-medium text-base truncate' title={meeting.meeting_title}>
+          {meeting.meeting_title}
         </div>
       </TableCell>
 
@@ -110,6 +110,9 @@ const MonthlyMeetingTableRow = ({
         <div className='truncate' title={format(parseDateSafely(meeting.meeting_date), 'MMM d, yyyy')}>
           {format(parseDateSafely(meeting.meeting_date), 'MMM d, yyyy')}
         </div>
+      </TableCell>
+      <TableCell>
+        <MeetingStatusBadge status={meeting.status} showWhenComplete />
       </TableCell>
       <TableCell className='max-w-0'>
         <div className='truncate' title={attendeesText}>
