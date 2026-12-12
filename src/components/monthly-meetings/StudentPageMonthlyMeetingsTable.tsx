@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { format } from 'date-fns'
 import { useMonthlyMeetingsByStudent } from '@/hooks/monthly-meetings/use-monthly-meetings-queries'
+import MeetingStatusBadge from '@/components/monthly-meetings/MeetingStatusBadge'
 import {
   ResponsiveTable,
   ResponsiveTableRow,
@@ -110,7 +111,10 @@ const StudentPageMonthlyMeetingsTable = ({ studentId }: StudentPageMonthlyMeetin
                           mobileCardContent={
                             <div className='space-y-3'>
                               <div className='flex items-center justify-between'>
-                                <h3 className='font-medium'>{meeting.meeting_title}</h3>
+                                <div className='flex items-center gap-2'>
+                                  <h3 className='font-medium'>{meeting.meeting_title}</h3>
+                                  <MeetingStatusBadge status={meeting.status} />
+                                </div>
                                 <DropdownMenu>
                                   <DropdownMenuTrigger asChild>
                                     <Button variant='ghost' size='sm'>
@@ -146,7 +150,10 @@ const StudentPageMonthlyMeetingsTable = ({ studentId }: StudentPageMonthlyMeetin
                             </div>
                           }>
                           <TableCell>
-                            <div className='font-medium'>{meeting.meeting_title}</div>
+                            <div className='flex items-center gap-2'>
+                              <div className='font-medium'>{meeting.meeting_title}</div>
+                              <MeetingStatusBadge status={meeting.status} />
+                            </div>
                           </TableCell>
                           <TableCell>
                             <div className='flex items-center gap-2'>
