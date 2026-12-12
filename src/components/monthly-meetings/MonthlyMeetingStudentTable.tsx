@@ -31,6 +31,10 @@ import SortControls, { SortOption } from '@/components/ui/SortControls'
 import { type StudentData } from '@/api/monthlymeetings'
 import { getCurrentAcademicYearStartDate } from '@/lib/academicYear'
 import { withDuplicateLabels, formatScreeningInfo } from '@/lib/student-duplicate-label'
+import Multiselect from '@/components/ui/multiselect'
+
+// Stands in for "no EA" in the filter, since those students have no id to match on
+const UNASSIGNED_EA = 'unassigned'
 
 interface MonthlyMeetingsStudentTableProps {
   students: Student[]
@@ -59,6 +63,8 @@ const MonthlyMeetingsStudentTable = ({
   const [currentPage, setCurrentPage] = useState(1)
   const [itemsPerPage, setItemsPerPage] = useState<number | 'all'>('all')
   const [createEAOpen, setCreateEAOpen] = useState(false)
+  // Speech EA ids, plus UNASSIGNED_EA for students with no EA. Empty means show everyone.
+  const [selectedEAFilters, setSelectedEAFilters] = useState<string[]>([])
 
   const { toast } = useToast()
 
@@ -211,58 +217,86 @@ const MonthlyMeetingsStudentTable = ({
     )
   }
 
-  // Filter and sort students
-  const filteredStudents = labeledStudents
-    .filter(student => {
-      const status = getProgramStatus(student)
-      return status === 'sub' || status === 'qualified' || status === 'paused'
-    })
-    .sort((a, b) => {
-      if (!sortField || !sortOrder) {
-        const dateA = new Date(a.created_at).getTime()
-        const dateB = new Date(b.created_at).getTime()
-        return dateB - dateA
+  // Only Sub, Qualifies and Pause/Away students belong in a monthly meeting
+  const meetingStudents = labeledStudents.filter(student => {
+    const status = getProgramStatus(student)
+    return status === 'sub' || status === 'qualified' || status === 'paused'
+  })
+
+  if (meetingStudents.length === 0) {
+    return (
+      <div className='py-8 text-sm text-center text-gray-500'>
+        No students with Sub or Qualifies status found for this school.
+      </div>
+    )
+  }
+
+  // A student matches if their EA is any of the picked ones (or they have none and
+  // "Unassigned" is picked)
+  const matchesEAFilter = (student: Student): boolean => {
+    if (selectedEAFilters.length === 0) return true
+    if (!student.speech_ea_id) return selectedEAFilters.includes(UNASSIGNED_EA)
+    return selectedEAFilters.includes(student.speech_ea_id)
+  }
+
+  const filteredStudents = meetingStudents.filter(matchesEAFilter).sort((a, b) => {
+    // Students with no EA stay at the bottom in both directions, like on Caseload
+    if (sortField === 'speech_ea') {
+      const hasEAA = Boolean(a.speech_ea_id)
+      const hasEAB = Boolean(b.speech_ea_id)
+      if (!hasEAA && !hasEAB) return 0
+      if (!hasEAA) return 1
+      if (!hasEAB) return -1
+
+      const nameComparison = getSpeechEAName(a).localeCompare(getSpeechEAName(b))
+      return sortOrder === 'desc' ? -nameComparison : nameComparison
+    }
+
+    if (!sortField || !sortOrder) {
+      const dateA = new Date(a.created_at).getTime()
+      const dateB = new Date(b.created_at).getTime()
+      return dateB - dateA
+    }
+
+    let comparison = 0
+
+    if (sortField === 'grade') {
+      const gradeA = getStudentGrade(a)
+      const gradeB = getStudentGrade(b)
+
+      const indexA = GRADE_MAPPING.findIndex(g => gradeA.includes(g.value))
+      const indexB = GRADE_MAPPING.findIndex(g => gradeB.includes(g.value))
+
+      if (indexA === -1 && indexB === -1) {
+        comparison = 0
+      } else if (indexA === -1) {
+        comparison = 1
+      } else if (indexB === -1) {
+        comparison = -1
+      } else {
+        comparison = indexA - indexB
       }
+    } else if (sortField === 'program_status') {
+      const statusA = getProgramStatus(a)
+      const statusB = getProgramStatus(b)
+      const statusOrder = { qualified: 0, sub: 1, paused: 2 }
+      comparison = statusOrder[statusA] - statusOrder[statusB]
 
-      let comparison = 0
-
-      if (sortField === 'grade') {
+      if (comparison === 0) {
         const gradeA = getStudentGrade(a)
         const gradeB = getStudentGrade(b)
-
         const indexA = GRADE_MAPPING.findIndex(g => gradeA.includes(g.value))
         const indexB = GRADE_MAPPING.findIndex(g => gradeB.includes(g.value))
 
-        if (indexA === -1 && indexB === -1) {
-          comparison = 0
-        } else if (indexA === -1) {
-          comparison = 1
-        } else if (indexB === -1) {
-          comparison = -1
-        } else {
-          comparison = indexA - indexB
-        }
-      } else if (sortField === 'program_status') {
-        const statusA = getProgramStatus(a)
-        const statusB = getProgramStatus(b)
-        const statusOrder = { qualified: 0, sub: 1, paused: 2 }
-        comparison = statusOrder[statusA] - statusOrder[statusB]
-
-        if (comparison === 0) {
-          const gradeA = getStudentGrade(a)
-          const gradeB = getStudentGrade(b)
-          const indexA = GRADE_MAPPING.findIndex(g => gradeA.includes(g.value))
-          const indexB = GRADE_MAPPING.findIndex(g => gradeB.includes(g.value))
-
-          if (indexA === -1 && indexB === -1) comparison = 0
-          else if (indexA === -1) comparison = 1
-          else if (indexB === -1) comparison = -1
-          else comparison = indexA - indexB
-        }
+        if (indexA === -1 && indexB === -1) comparison = 0
+        else if (indexA === -1) comparison = 1
+        else if (indexB === -1) comparison = -1
+        else comparison = indexA - indexB
       }
+    }
 
-      return sortOrder === 'asc' ? comparison : -comparison
-    })
+    return sortOrder === 'asc' ? comparison : -comparison
+  })
 
   // Calculate pagination
   const totalStudents = filteredStudents.length
@@ -272,22 +306,46 @@ const MonthlyMeetingsStudentTable = ({
   const endIndex = startIndex + effectiveItemsPerPage
   const paginatedStudents = filteredStudents.slice(startIndex, endIndex)
 
-  if (filteredStudents.length === 0) {
-    return (
-      <div className='py-8 text-sm text-center text-gray-500'>
-        No students with Sub or Qualifies status found for this school.
-      </div>
-    )
-  }
-
   const sortOptions: SortOption[] = [
     { label: 'Grade', value: 'grade', defaultDirection: 'asc' },
     { label: 'Program Status', value: 'program_status', defaultDirection: 'asc' },
+    { label: 'Speech EA', value: 'speech_ea', defaultDirection: 'asc' },
   ]
+
+  const eaFilterOptions = [UNASSIGNED_EA, ...speechEAs.map(ea => ea.id)]
+
+  const getEAFilterLabel = (option: string): string => {
+    if (option === UNASSIGNED_EA) return 'Unassigned'
+    return speechEAs.find(ea => ea.id === option)?.name ?? 'Unknown EA'
+  }
+
+  const handleEAFilterChange = (selected: string[]) => {
+    setSelectedEAFilters(selected)
+    // The current page may not exist in the smaller list, so start from the top
+    setCurrentPage(1)
+  }
 
   return (
     <div className='space-y-4'>
-      <div className='flex justify-end mt-4'>
+      <div className='flex flex-wrap items-center justify-end gap-3 mt-4'>
+        <div className='flex items-center gap-2'>
+          {/* Worded like the "Sort by" label beside it, so it's clear this one hides rows */}
+          <label className='text-sm font-medium text-gray-700 whitespace-nowrap'>
+            Filter by EA
+          </label>
+          <Multiselect
+            options={eaFilterOptions}
+            selected={selectedEAFilters}
+            onChange={handleEAFilterChange}
+            getOptionLabel={getEAFilterLabel}
+            placeholder='All EAs'
+            searchPlaceholder='Search EAs...'
+            emptyMessage='No EAs found.'
+            showSelectAll={false}
+            className='w-64 min-h-10'
+          />
+        </div>
+
         <SortControls
           sortField={sortField}
           setSortField={setSortField}
@@ -297,155 +355,168 @@ const MonthlyMeetingsStudentTable = ({
         />
       </div>
 
-      <ResponsiveTable className='w-full'>
-        <TableHeader>
-          <tr>
-            <TableHead className='w-1/2'>Name</TableHead>
+      {/* Keep the controls on screen when the filter matches nobody, so it can be changed back */}
+      {filteredStudents.length === 0 && (
+        <div className='py-8 text-sm text-center text-gray-500'>
+          No students match the selected EAs.
+        </div>
+      )}
 
-            <TableHead className='w-1/2'>Grade</TableHead>
+      {filteredStudents.length > 0 && (
+        <>
+          <ResponsiveTable className='w-full'>
+            <TableHeader>
+              <tr>
+                <TableHead className='w-1/2'>Name</TableHead>
 
-            <TableHead className='pr-10'>Program Status</TableHead>
+                <TableHead className='w-1/2'>Grade</TableHead>
 
-            <TableHead className='w-[60px] text-center font-medium'>Consent</TableHead>
+                <TableHead className='pr-10'>Program Status</TableHead>
 
-            <TableHead className='w-1/6 min-w-[150px] !text-center'>Speech EA</TableHead>
+                <TableHead className='w-[60px] text-center font-medium'>Consent</TableHead>
 
-            <TableHead className='w-[60px] text-center'></TableHead>
+                <TableHead className='w-1/6 min-w-[150px] !text-center'>Speech EA</TableHead>
 
-            <TableHead className='w-[60px] text-center'></TableHead>
-          </tr>
-        </TableHeader>
-        <TableBody>
-          {paginatedStudents.map(student => (
-            <ResponsiveTableRow key={student.id}>
-              <TableCell>
-                <div className='flex flex-col gap-0.5'>
-                  <span>
-                    {student.first_name} {student.last_name}
-                    {student.duplicateLabel && (
-                      <span className='text-muted-foreground'> ({student.duplicateLabel})</span>
+                <TableHead className='w-[60px] text-center'></TableHead>
+
+                <TableHead className='w-[60px] text-center'></TableHead>
+              </tr>
+            </TableHeader>
+            <TableBody>
+              {paginatedStudents.map(student => (
+                <ResponsiveTableRow key={student.id}>
+                  <TableCell>
+                    <div className='flex flex-col gap-0.5'>
+                      <span>
+                        {student.first_name} {student.last_name}
+                        {student.duplicateLabel && (
+                          <span className='text-muted-foreground'> ({student.duplicateLabel})</span>
+                        )}
+                      </span>
+                      {student.duplicateLabel && (
+                        <span className='text-xs text-muted-foreground'>
+                          {formatScreeningInfo(duplicateScreeningInfo[student.id])}
+                        </span>
+                      )}
+                    </div>
+                  </TableCell>
+
+                  <TableCell>{getStudentGrade(student)}</TableCell>
+
+                  <TableCell>{getQualificationBadge(student)}</TableCell>
+
+                  <TableCell className='pl-2 text-center'>
+                    {consentSet.has(student.id) ? (
+                      <FileCheck className='w-5 h-5 mx-auto text-green-600' />
+                    ) : (
+                      <FileX className='w-5 h-5 mx-auto text-red-400' />
                     )}
-                  </span>
-                  {student.duplicateLabel && (
-                    <span className='text-xs text-muted-foreground'>
-                      {formatScreeningInfo(duplicateScreeningInfo[student.id])}
-                    </span>
-                  )}
-                </div>
-              </TableCell>
+                  </TableCell>
 
-              <TableCell>{getStudentGrade(student)}</TableCell>
+                  <TableCell>
+                    <Select
+                      value={student.speech_ea_id ?? 'none'}
+                      onValueChange={value => {
+                        if (value === '__create_new__') {
+                          setCreateEAOpen(true)
+                          return
+                        }
+                        handleAssignEA(student, value)
+                      }}>
+                      <SelectTrigger className='w-full h-8 p-0 truncate border-none hover:bg-transparent focus:ring-0'>
+                        <SelectValue placeholder='Assign EA'>
+                          {getSpeechEAName(student)}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value='none'>None</SelectItem>
+                        {speechEAs.map(ea => (
+                          <SelectItem key={ea.id} value={ea.id}>
+                            {ea.name}
+                          </SelectItem>
+                        ))}
+                        <SelectSeparator />
+                        <SelectItem value='__create_new__' className='font-medium text-blue-600'>
+                          + Create new EA
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </TableCell>
 
-              <TableCell>{getQualificationBadge(student)}</TableCell>
+                  <TableCell className='text-center'>
+                    <Button
+                      type='button'
+                      size='sm'
+                      variant='outline'
+                      onClick={() => onStudentClick(student)}
+                      className='w-8 h-8 p-0'>
+                      <UserPlus className='w-4 h-4' />
+                    </Button>
+                  </TableCell>
 
-              <TableCell className='pl-2 text-center'>
-                {consentSet.has(student.id) ? (
-                  <FileCheck className='w-5 h-5 mx-auto text-green-600' />
-                ) : (
-                  <FileX className='w-5 h-5 mx-auto text-red-400' />
-                )}
-              </TableCell>
+                  <TableCell className='text-center'>
+                    {hasStudentData(student.id) && (
+                      <CheckCircle2 className='w-5 h-5 mx-auto text-green-600' />
+                    )}
+                  </TableCell>
+                </ResponsiveTableRow>
+              ))}
+            </TableBody>
+          </ResponsiveTable>
 
-              <TableCell>
-                <Select
-                  value={student.speech_ea_id ?? 'none'}
-                  onValueChange={value => {
-                    if (value === '__create_new__') {
-                      setCreateEAOpen(true)
-                      return
-                    }
-                    handleAssignEA(student, value)
-                  }}>
-                  <SelectTrigger className='w-full h-8 p-0 truncate border-none hover:bg-transparent focus:ring-0'>
-                    <SelectValue placeholder='Assign EA'>{getSpeechEAName(student)}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value='none'>None</SelectItem>
-                    {speechEAs.map(ea => (
-                      <SelectItem key={ea.id} value={ea.id}>
-                        {ea.name}
-                      </SelectItem>
-                    ))}
-                    <SelectSeparator />
-                    <SelectItem value='__create_new__' className='font-medium text-blue-600'>
-                      + Create new EA
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-              </TableCell>
+          {/* Pagination Controls */}
+          <div className='flex items-center justify-between px-4 py-3 border-t border-gray-200'>
+            <div className='flex items-center gap-2'>
+              <Label htmlFor='itemsPerPage' className='text-sm text-gray-600'>
+                Rows per page:
+              </Label>
+              <Select
+                value={itemsPerPage.toString()}
+                onValueChange={value => {
+                  setItemsPerPage(value === 'all' ? 'all' : Number(value))
+                  setCurrentPage(1)
+                }}>
+                <SelectTrigger id='itemsPerPage' className='w-[80px] h-9'>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value='5'>5</SelectItem>
+                  <SelectItem value='10'>10</SelectItem>
+                  <SelectItem value='20'>20</SelectItem>
+                  <SelectItem value='50'>50</SelectItem>
+                  <SelectItem value='all'>All</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
 
-              <TableCell className='text-center'>
+            <div className='flex items-center gap-2'>
+              <span className='text-sm text-gray-600'>
+                Showing {startIndex + 1}-{Math.min(endIndex, totalStudents)} of {totalStudents}
+              </span>
+              <div className='flex gap-1'>
                 <Button
                   type='button'
-                  size='sm'
                   variant='outline'
-                  onClick={() => onStudentClick(student)}
-                  className='w-8 h-8 p-0'>
-                  <UserPlus className='w-4 h-4' />
+                  size='sm'
+                  onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                  disabled={currentPage === 1}
+                  className='p-0 h-9 w-9'>
+                  &larr;
                 </Button>
-              </TableCell>
-
-              <TableCell className='text-center'>
-                {hasStudentData(student.id) && (
-                  <CheckCircle2 className='w-5 h-5 mx-auto text-green-600' />
-                )}
-              </TableCell>
-            </ResponsiveTableRow>
-          ))}
-        </TableBody>
-      </ResponsiveTable>
-
-      {/* Pagination Controls */}
-      <div className='flex items-center justify-between px-4 py-3 border-t border-gray-200'>
-        <div className='flex items-center gap-2'>
-          <Label htmlFor='itemsPerPage' className='text-sm text-gray-600'>
-            Rows per page:
-          </Label>
-          <Select
-            value={itemsPerPage.toString()}
-            onValueChange={value => {
-              setItemsPerPage(value === 'all' ? 'all' : Number(value))
-              setCurrentPage(1)
-            }}>
-            <SelectTrigger id='itemsPerPage' className='w-[80px] h-9'>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value='5'>5</SelectItem>
-              <SelectItem value='10'>10</SelectItem>
-              <SelectItem value='20'>20</SelectItem>
-              <SelectItem value='50'>50</SelectItem>
-              <SelectItem value='all'>All</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className='flex items-center gap-2'>
-          <span className='text-sm text-gray-600'>
-            Showing {startIndex + 1}-{Math.min(endIndex, totalStudents)} of {totalStudents}
-          </span>
-          <div className='flex gap-1'>
-            <Button
-              type='button'
-              variant='outline'
-              size='sm'
-              onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-              disabled={currentPage === 1}
-              className='p-0 h-9 w-9'>
-              &larr;
-            </Button>
-            <Button
-              type='button'
-              variant='outline'
-              size='sm'
-              onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-              disabled={currentPage === totalPages}
-              className='p-0 h-9 w-9'>
-              &rarr;
-            </Button>
+                <Button
+                  type='button'
+                  variant='outline'
+                  size='sm'
+                  onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                  disabled={currentPage === totalPages}
+                  className='p-0 h-9 w-9'>
+                  &rarr;
+                </Button>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        </>
+      )}
 
       <CreateEADialog open={createEAOpen} onOpenChange={setCreateEAOpen} schoolId={schoolId} />
     </div>
