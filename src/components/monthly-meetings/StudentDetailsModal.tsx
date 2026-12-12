@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { useToast } from '@/hooks/use-toast'
 import {
   Dialog,
   DialogContent,
@@ -73,8 +72,6 @@ const StudentDetailsModal = ({
     }
     return 'N/A'
   }
-
-  const { toast } = useToast()
 
   const { data: studentScreenings = [], isLoading: isLoadingScreenings } =
     useSpeechScreeningsByStudent(selectedStudent?.id)
@@ -253,20 +250,11 @@ const StudentDetailsModal = ({
           </div>
         </div>
 
+        {/* Changes autosave from the Edit page as they're typed, so this only closes the popup.
+            The page's save indicator shows whether they've actually reached the database. */}
         <DialogFooter>
-          <Button type='button' variant='outline' onClick={onClose}>
-            Close
-          </Button>
-          <Button
-            type='button'
-            onClick={() => {
-              onClose()
-              toast({
-                title: 'Student Data Saved',
-                description: `Data for ${selectedStudent?.first_name} ${selectedStudent?.last_name} has been saved.`,
-              })
-            }}>
-            Save
+          <Button type='button' onClick={onClose}>
+            Done
           </Button>
         </DialogFooter>
       </DialogContent>
