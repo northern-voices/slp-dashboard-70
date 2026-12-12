@@ -277,7 +277,8 @@ const EditMonthlyMeetingContent = () => {
 
   return (
     <>
-      <div className='max-w-4xl mx-auto'>
+      {/* Wider than the Start page so the student table and its filters have room */}
+      <div className='max-w-6xl mx-auto'>
         <div className='flex items-center gap-4 mb-6'>
           <Button
             variant='ghost'
