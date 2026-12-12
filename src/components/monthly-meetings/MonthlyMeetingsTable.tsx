@@ -218,15 +218,15 @@ const MonthlyMeetingsTable = ({
               <TableHead className='w-12'>
                 <Checkbox checked={isAllSelected} onCheckedChange={handleSelectAll} />
               </TableHead>
-              <TableHead className='w-1/4 min-w-[200px]'>Meeting Title</TableHead>
+              <TableHead className='w-[28%] min-w-[200px]'>Meeting Title</TableHead>
 
-              <TableHead className='w-1/6 min-w-[120px]'>Date</TableHead>
+              <TableHead className='w-[17%] min-w-[120px]'>Date</TableHead>
 
-              <TableHead className='w-32 min-w-[110px]'>Status</TableHead>
+              <TableHead className='w-[17%] min-w-[110px]'>Status</TableHead>
 
-              <TableHead className='w-1/4 min-w-[180px]'>Attendees</TableHead>
+              <TableHead className='w-[17%] min-w-[140px]'>Attendees</TableHead>
 
-              <TableHead className='w-1/6 min-w-[120px]'>Facilitator</TableHead>
+              <TableHead className='w-[17%] min-w-[120px]'>Facilitator</TableHead>
 
               <TableHead className='w-12'></TableHead>
             </tr>
