@@ -35,19 +35,14 @@ export const OrganizationProvider: React.FC<OrganizationProviderProps> = ({ chil
     'availableSchools',
     []
   )
-  const [isLoading, setIsLoading] = useState(true)
   const [isInitialized, setIsInitialized] = useState(false)
   const [loadError, setLoadError] = useState(false)
 
   const { user } = useAuth()
 
   const refreshData = useCallback(async () => {
-    if (!user) {
-      setIsLoading(false)
-      return
-    }
+    if (!user) return
 
-    setIsLoading(true)
     setLoadError(false)
 
     try {
@@ -183,8 +178,6 @@ export const OrganizationProvider: React.FC<OrganizationProviderProps> = ({ chil
       console.error('Error loading organization data:', error)
       setLoadError(true)
       setIsInitialized(true)
-    } finally {
-      setIsLoading(false)
     }
   }, [user])
 
@@ -209,7 +202,6 @@ export const OrganizationProvider: React.FC<OrganizationProviderProps> = ({ chil
     if (!user) {
       setCurrentOrganization(null)
       setUserProfile(null)
-      setIsLoading(false)
       setIsInitialized(false)
     }
   }, [user])
@@ -220,7 +212,10 @@ export const OrganizationProvider: React.FC<OrganizationProviderProps> = ({ chil
       currentOrganization,
       userProfile,
       availableSchools,
-      isLoading: isLoading || !isInitialized,
+      // Only the first load counts as loading. Later refreshes (after a profile edit or a
+      // school change) update the data in place. If they flipped this flag, SchoolRouter
+      // would swap the open page for a skeleton, unmounting it and anything typed into it.
+      isLoading: !isInitialized,
       loadError,
       refreshData,
       updateAvailableSchool,
@@ -229,7 +224,6 @@ export const OrganizationProvider: React.FC<OrganizationProviderProps> = ({ chil
       currentOrganization,
       userProfile,
       availableSchools,
-      isLoading,
       isInitialized,
       loadError,
       refreshData,
