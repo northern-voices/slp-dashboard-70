@@ -26,6 +26,9 @@ interface MultiselectProps {
   showClearAll?: boolean
   // For options stored as ids (e.g. staff ids), turns each one into the text shown and searched
   getOptionLabel?: (option: string) => string
+  // When given, the button shows this one line of text instead of a badge per pick. Useful
+  // when the picks are already listed elsewhere (e.g. filter chips) and badges would repeat them.
+  getSelectedSummary?: (selected: string[]) => string
 }
 
 const showOptionAsIs = (option: string) => option
@@ -42,6 +45,7 @@ const Multiselect = ({
   showSelectAll = true,
   showClearAll = true,
   getOptionLabel = showOptionAsIs,
+  getSelectedSummary,
 }: MultiselectProps) => {
   const [open, setOpen] = useState(false)
 
@@ -65,6 +69,22 @@ const Multiselect = ({
     onChange([])
   }
 
+  const renderSelected = () => {
+    if (selected.length === 0) {
+      return <span className='text-gray-500'>{placeholder}</span>
+    }
+
+    if (getSelectedSummary) {
+      return <span className='truncate'>{getSelectedSummary(selected)}</span>
+    }
+
+    return selected.map(item => (
+      <Badge key={item} variant='secondary' className='text-xs px-2 py-1'>
+        {getOptionLabel(item)}
+      </Badge>
+    ))
+  }
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -75,19 +95,7 @@ const Multiselect = ({
           role='combobox'
           aria-expanded={open}
           className={cn('w-full justify-between text-left font-normal min-h-11 h-auto', className)}>
-          <div className='flex flex-wrap gap-1 flex-1 min-w-0'>
-            {selected.length === 0 ? (
-              <span className='text-gray-500'>{placeholder}</span>
-            ) : (
-              <>
-                {selected.map(item => (
-                  <Badge key={item} variant='secondary' className='text-xs px-2 py-1'>
-                    {getOptionLabel(item)}
-                  </Badge>
-                ))}
-              </>
-            )}
-          </div>
+          <div className='flex flex-wrap gap-1 flex-1 min-w-0'>{renderSelected()}</div>
           <div className='flex items-center gap-2 ml-2'>
             {selected.length > 0 && (
               <X
