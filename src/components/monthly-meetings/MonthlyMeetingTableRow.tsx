@@ -11,6 +11,7 @@ import { ResponsiveTableRow, TableCell } from '@/components/ui/responsive-table'
 import { Eye, Mail, MoreHorizontal, Trash2 } from 'lucide-react'
 import { format } from 'date-fns'
 import { parseDateSafely } from '@/utils/dateUtils'
+import MeetingStatusBadge from '@/components/monthly-meetings/MeetingStatusBadge'
 
 interface MonthlyMeetingTableRowProps {
   meeting: MonthlyMeeting
@@ -60,6 +61,7 @@ const MonthlyMeetingTableRow = ({
                 onCheckedChange={checked => onSelect(meeting, checked as boolean)}
               />
               <h3 className='font-medium'>{meeting.meeting_title}</h3>
+              <MeetingStatusBadge status={meeting.status} />
             </div>
 
             <DropdownMenu>
@@ -96,10 +98,11 @@ const MonthlyMeetingTableRow = ({
         />
       </TableCell>
       <TableCell className='max-w-0'>
-        <div className='truncate'>
+        <div className='flex items-center gap-2 min-w-0'>
           <div className='font-medium text-base truncate' title={meeting.meeting_title}>
             {meeting.meeting_title}
           </div>
+          <MeetingStatusBadge status={meeting.status} />
         </div>
       </TableCell>
 
