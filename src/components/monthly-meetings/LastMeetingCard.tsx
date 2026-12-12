@@ -2,11 +2,14 @@ import { Calendar, Eye, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { parseDateSafely } from '@/utils/dateUtils'
+import type { MeetingStatus } from '@/api/monthlymeetings'
+import MeetingStatusBadge from '@/components/monthly-meetings/MeetingStatusBadge'
 
 interface LastMeetingCardProps {
   meeting: {
     meeting_title: string
     meeting_date: string
+    status: MeetingStatus
     facilitator?: {
       first_name: string
       last_name: string
@@ -36,6 +39,7 @@ const LastMeetingCard = ({ meeting, onViewDetails }: LastMeetingCardProps) => {
         <span className='text-xs font-semibold uppercase tracking-wide text-gray-500'>
           Last Meeting
         </span>
+        <MeetingStatusBadge status={meeting.status} />
       </div>
       <div className='space-y-2 mb-3'>
         <Badge className='text-xs font-medium text-green-700 bg-green-100 border border-green-200'>
