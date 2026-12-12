@@ -142,6 +142,8 @@ export interface StudentUpdate {
   } | null
 }
 
+export type MeetingStatus = 'in_progress' | 'complete'
+
 export interface MonthlyMeeting {
   id: string
   meeting_title: string
@@ -152,6 +154,7 @@ export interface MonthlyMeeting {
   meeting_type: string | null
   topics: string | null
   school_visit_purpose: string | null
+  status: MeetingStatus
   facilitator_id: string | null
   school_id: string | null
   created_at: string
@@ -176,6 +179,7 @@ interface RawMonthlyMeeting {
   meeting_type: string | null
   topics: string | null
   school_visit_purpose: string | null
+  status: MeetingStatus
   facilitator_id: string | null
   school_id: string | null
   created_at: string
@@ -241,6 +245,7 @@ const transformMonthlyMeeting = (meeting: RawMonthlyMeeting): MonthlyMeeting => 
   meeting_type: meeting.meeting_type,
   topics: meeting.topics,
   school_visit_purpose: meeting.school_visit_purpose,
+  status: meeting.status,
   facilitator_id: meeting.facilitator_id,
   school_id: meeting.school_id,
   created_at: meeting.created_at,
@@ -355,6 +360,7 @@ export const monthlyMeetingsApi = {
           meeting_type: meeting.meeting_type,
           topics: meeting.topics,
           school_visit_purpose: meeting.school_visit_purpose,
+          status: meeting.status,
           facilitator_id: meeting.facilitator_id,
           school_id: meeting.school_id,
           created_at: meeting.created_at,
@@ -752,6 +758,31 @@ export const monthlyMeetingsApi = {
       }
     } catch (error) {
       console.error('Error updating meeting fields:', error)
+      throw error
+    }
+  },
+
+  // Kept separate from updateMeetingFields because status only changes on a deliberate
+  // click (Finish / Mark as in progress), never from autosave
+  setMeetingStatus: async (id: string, status: MeetingStatus): Promise<void> => {
+    try {
+      const { data: updatedRows, error } = await supabase
+        .from('monthly_meetings')
+        .update({
+          status,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', id)
+        .select('id')
+
+      if (error) throw error
+
+      // Same RLS check as updateMeetingFields: a blocked update returns zero rows, not an error
+      if (!updatedRows || updatedRows.length === 0) {
+        throw new Error(`Meeting ${id} status was not updated (not found or no permission)`)
+      }
+    } catch (error) {
+      console.error('Error updating meeting status:', error)
       throw error
     }
   },
