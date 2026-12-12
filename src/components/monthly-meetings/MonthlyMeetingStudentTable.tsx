@@ -31,10 +31,9 @@ import SortControls, { SortOption } from '@/components/ui/SortControls'
 import { type StudentData } from '@/api/monthlymeetings'
 import { getCurrentAcademicYearStartDate } from '@/lib/academicYear'
 import { withDuplicateLabels, formatScreeningInfo } from '@/lib/student-duplicate-label'
-import Multiselect from '@/components/ui/multiselect'
-
-// Stands in for "no EA" in the filter, since those students have no id to match on
-const UNASSIGNED_EA = 'unassigned'
+import MeetingStudentFilters, {
+  UNASSIGNED_EA,
+} from '@/components/monthly-meetings/MeetingStudentFilters'
 
 interface MonthlyMeetingsStudentTableProps {
   students: Student[]
@@ -312,13 +311,6 @@ const MonthlyMeetingsStudentTable = ({
     { label: 'Speech EA', value: 'speech_ea', defaultDirection: 'asc' },
   ]
 
-  const eaFilterOptions = [UNASSIGNED_EA, ...speechEAs.map(ea => ea.id)]
-
-  const getEAFilterLabel = (option: string): string => {
-    if (option === UNASSIGNED_EA) return 'Unassigned'
-    return speechEAs.find(ea => ea.id === option)?.name ?? 'Unknown EA'
-  }
-
   const handleEAFilterChange = (selected: string[]) => {
     setSelectedEAFilters(selected)
     // The current page may not exist in the smaller list, so start from the top
@@ -327,32 +319,27 @@ const MonthlyMeetingsStudentTable = ({
 
   return (
     <div className='space-y-4'>
-      <div className='flex flex-wrap items-center justify-end gap-3 mt-4'>
-        <div className='flex items-center gap-2'>
-          {/* Worded like the "Sort by" label beside it, so it's clear this one hides rows */}
-          <label className='text-sm font-medium text-gray-700 whitespace-nowrap'>
-            Filter by EA
-          </label>
-          <Multiselect
-            options={eaFilterOptions}
-            selected={selectedEAFilters}
-            onChange={handleEAFilterChange}
-            getOptionLabel={getEAFilterLabel}
-            placeholder='All EAs'
-            searchPlaceholder='Search EAs...'
-            emptyMessage='No EAs found.'
-            showSelectAll={false}
-            className='w-64 min-h-10'
-          />
-        </div>
-
-        <SortControls
-          sortField={sortField}
-          setSortField={setSortField}
-          sortOrder={sortOrder}
-          setSortOrder={setSortOrder}
-          options={sortOptions}
+      {/* Laid out like Caseload: filters card on top, then sort on the left and the count on the right */}
+      <div className='px-4 pt-4 space-y-4'>
+        <MeetingStudentFilters
+          speechEAs={speechEAs}
+          selectedEAs={selectedEAFilters}
+          onSelectedEAsChange={handleEAFilterChange}
         />
+
+        <div className='flex flex-wrap items-center justify-between gap-2'>
+          <SortControls
+            sortField={sortField}
+            setSortField={setSortField}
+            sortOrder={sortOrder}
+            setSortOrder={setSortOrder}
+            options={sortOptions}
+          />
+
+          <span className='inline-flex items-center px-3 py-1 text-sm font-medium text-blue-800 bg-blue-100 rounded-full'>
+            {totalStudents} student{totalStudents !== 1 ? 's' : ''} found
+          </span>
+        </div>
       </div>
 
       {/* Keep the controls on screen when the filter matches nobody, so it can be changed back */}
