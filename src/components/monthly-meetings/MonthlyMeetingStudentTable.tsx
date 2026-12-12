@@ -353,16 +353,18 @@ const MonthlyMeetingsStudentTable = ({
         <>
           <ResponsiveTable className='w-full'>
             <TableHeader>
+              {/* Fixed widths for every column except Name, which takes whatever is left,
+                  and the same default padding everywhere so the gaps between columns match */}
               <tr>
-                <TableHead className='w-1/2'>Name</TableHead>
+                <TableHead>Name</TableHead>
 
-                <TableHead className='w-1/2'>Grade</TableHead>
+                <TableHead className='w-[100px]'>Grade</TableHead>
 
-                <TableHead className='pr-10'>Program Status</TableHead>
+                <TableHead className='w-[140px] whitespace-nowrap'>Program Status</TableHead>
 
-                <TableHead className='w-[60px] text-center font-medium'>Consent</TableHead>
+                <TableHead className='w-[90px] text-center'>Consent</TableHead>
 
-                <TableHead className='w-1/6 min-w-[150px] !text-center'>Speech EA</TableHead>
+                <TableHead className='w-[220px]'>Speech EA</TableHead>
 
                 <TableHead className='w-[60px] text-center'></TableHead>
 
@@ -390,9 +392,11 @@ const MonthlyMeetingsStudentTable = ({
 
                   <TableCell>{getStudentGrade(student)}</TableCell>
 
-                  <TableCell>{getQualificationBadge(student)}</TableCell>
+                  <TableCell className='whitespace-nowrap'>
+                    {getQualificationBadge(student)}
+                  </TableCell>
 
-                  <TableCell className='pl-2 text-center'>
+                  <TableCell className='text-center'>
                     {consentSet.has(student.id) ? (
                       <FileCheck className='w-5 h-5 mx-auto text-green-600' />
                     ) : (
