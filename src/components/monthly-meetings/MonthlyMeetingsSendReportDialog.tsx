@@ -19,6 +19,7 @@ import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
 import { useEmailSuggestions } from '@/hooks/useEmailSuggestions'
 import ReportPasswordInput from '@/components/reports/shared/ReportPasswordInput'
 import { useDefaultReportPassword } from '@/hooks/useDefaultReportPassword'
+import InProgressReportWarning from '@/components/monthly-meetings/InProgressReportWarning'
 
 interface MonthlyMeetingsSendReportDialogProps {
   open: boolean
@@ -96,6 +97,8 @@ const MonthlyMeetingsSendReportDialog = ({
           </DialogDescription>
         </DialogHeader>
         <div className='py-4 space-y-4'>
+          {meeting && <InProgressReportWarning meetings={[meeting]} />}
+
           <MultiEmailInput
             recipientEmails={emails}
             onChange={setEmails}
