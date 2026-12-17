@@ -6,6 +6,7 @@ import AuthLayout from '@/components/auth/AuthLayout'
 import AuthFormField from '@/components/auth/AuthFormField'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase'
+import { getBrowserStatus } from '@/lib/rememberedBrowser'
 
 interface LocationState {
   from: {
@@ -94,6 +95,12 @@ const Login = () => {
       } = await supabase.auth.getUser()
 
       if (freshUser?.app_metadata?.mfa_exempt === true) {
+        navigate(from, { replace: true })
+        return
+      }
+
+      const browserStatus = freshUser ? await getBrowserStatus(freshUser.id) : 'unknown'
+      if (browserStatus === 'remembered') {
         navigate(from, { replace: true })
         return
       }
