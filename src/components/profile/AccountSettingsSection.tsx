@@ -196,8 +196,32 @@ const AccountSettingsSection = () => {
 
   const handleReenroll = async () => {
     if (mfaFactor) {
-      await supabase.auth.mfa.unenroll({ factorId: mfaFactor.id })
+      const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+
+      if (aal?.currentLevel !== 'aal2') {
+        toast({
+          title: 'Confirm your identity',
+          description: 'Enter your authenticator code, then click Re-enroll again.',
+        })
+
+        navigate('/auth/mfa', { state: { from: { pathname: '/profile?tab=account' } } })
+
+        return
+      }
+
+      const { error } = await supabase.auth.mfa.unenroll({ factorId: mfaFactor.id })
+
+      if (error) {
+        toast({
+          title: 'Failed to re-enroll',
+          description: error.message,
+          variant: 'destructive',
+        })
+
+        return
+      }
     }
+
     navigate('/auth/mfa/enroll', { state: { returnTo: '/profile?tab=account' } })
   }
 
