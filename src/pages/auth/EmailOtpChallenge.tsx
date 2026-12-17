@@ -7,6 +7,7 @@ import { useToast } from '@/hooks/use-toast'
 import AuthLayout from '@/components/auth/AuthLayout'
 import { supabase } from '@/lib/supabase'
 import { Mail, ShieldCheck } from 'lucide-react'
+import { rememberThisBrowser } from '@/lib/rememberedBrowser'
 
 interface LocationState {
   from: { pathname: string }
@@ -75,6 +76,7 @@ const EmailOtpChallenge = () => {
       if (error || !data?.success) throw error ?? new Error(data?.error || 'Invalid code')
 
       localStorage.setItem(`email_mfa_${userId}`, 'true')
+      await rememberThisBrowser(userId)
       navigate(from, { replace: true })
     } catch (error) {
       console.error('[EmailOtpChallenge] verifyOtp failed:', error)
