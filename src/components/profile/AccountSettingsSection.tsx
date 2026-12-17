@@ -21,6 +21,7 @@ interface PasswordFormData {
   currentPassword: string
   newPassword: string
   confirmPassword: string
+  authenticatorCode: string
 }
 
 const AccountSettingsSection = () => {
@@ -79,6 +80,7 @@ const AccountSettingsSection = () => {
       currentPassword: '',
       newPassword: '',
       confirmPassword: '',
+      authenticatorCode: '',
     },
   })
 
@@ -341,6 +343,31 @@ const AccountSettingsSection = () => {
                         </FormItem>
                       )}
                     />
+
+                    {mfaFactor && (
+                      <FormField
+                        control={passwordForm.control}
+                        name='authenticatorCode'
+                        rules={{
+                          required: 'Enter the code from your authenticator app',
+                          pattern: { value: /^\d{6}$/, message: 'The code must be 6 digits' },
+                        }}
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Authenticator Code</FormLabel>
+                            <FormControl>
+                              <Input
+                                {...field}
+                                placeholder='000000'
+                                inputMode='numeric'
+                                maxLength={6}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    )}
 
                     <div className='flex gap-2'>
                       <Button type='submit'>Update Password</Button>
