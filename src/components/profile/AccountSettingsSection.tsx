@@ -115,6 +115,22 @@ const AccountSettingsSection = () => {
       return
     }
 
+    if (mfaFactor) {
+      const { error: codeError } = await supabase.auth.mfa.challengeAndVerify({
+        factorId: mfaFactor.id,
+        code: data.authenticatorCode,
+      })
+
+      if (codeError) {
+        console.error('[AccountSettings] Authenticator code failed:', codeError)
+        passwordForm.setError('authenticatorCode', {
+          message: 'That code did not work. Check your authenticator app and try again.',
+        })
+
+        return
+      }
+    }
+
     const { error: updateError } = await supabase.auth.updateUser({
       password: data.newPassword,
     })
@@ -146,7 +162,7 @@ const AccountSettingsSection = () => {
       if (error) throw error
       toast({
         title: 'Switched to email verification',
-        description: 'You will receive a code by email on your next login.',
+        description: 'We will email you a code the next time we need to verify it is you.',
       })
       setPreference('email')
     } catch {
@@ -189,7 +205,8 @@ const AccountSettingsSection = () => {
       setPreference('totp')
       toast({
         title: 'Switched to authenticator app',
-        description: 'You will use your authenticator app on your next login.',
+        description:
+          'You will use your authenticator app the next time we need to verify it is you.',
       })
     } else {
       navigate('/auth/mfa/enroll', { state: { returnTo: '/profile?tab=account' } })
@@ -249,7 +266,6 @@ const AccountSettingsSection = () => {
           <div className='flex items-center justify-between'>
             <div>
               <Label className='text-base font-medium'>Password</Label>
-              <p className='text-sm text-muted-foreground'>Last changed 3 months ago</p>
             </div>
             <Button variant='outline' onClick={() => setShowPasswordForm(!showPasswordForm)}>
               Change Password
@@ -429,7 +445,8 @@ const AccountSettingsSection = () => {
           <div>
             <Label className='text-base font-medium'>Two-Factor Authentication</Label>
             <p className='text-sm text-muted-foreground'>
-              Choose how you verify your identity when signing in
+              Choose how you verify your identity. We ask for a code on each new browser, then every
+              30 days or after 14 days without activity.
             </p>
           </div>
 
@@ -447,7 +464,7 @@ const AccountSettingsSection = () => {
                   <div>
                     <p className='text-sm font-medium'>Email Verification</p>
                     <p className='text-xs text-muted-foreground mt-0.5'>
-                      A 6-digit code is sent to your email each time you sign in
+                      A 6-digit code is sent to your email
                     </p>
                   </div>
                 </div>
