@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import LoadingSpinner from '@/components/common/LoadingSpinner'
 import { supabase } from '@/lib/supabase'
+import { getBrowserStatus } from '@/lib/rememberedBrowser'
 
 interface ProtectedRouteProps {
   children: React.ReactNode
@@ -52,11 +53,17 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
             return
           }
 
+          const browserStatus = await getBrowserStatus(user.id)
+          if (browserStatus === 'remembered') return
+
+          const isBrowserExpired = browserStatus === 'expired'
           const preference = user?.user_metadata?.preferred_mfa ?? 'email'
           const hasFactors = (factors?.totp?.length ?? 0) > 0
 
           if (preference === 'totp' && hasFactors) {
-            if (aal?.nextLevel === 'aal2' && aal?.currentLevel !== 'aal2') {
+            const needsAuthenticatorCode = aal?.nextLevel === 'aal2' && aal?.currentLevel !== 'aal2'
+
+            if (isBrowserExpired || needsAuthenticatorCode) {
               setMfaRedirect('totp-challenge')
             }
           } else {
@@ -73,7 +80,7 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
             const emailVerified =
               !!sessionId && profile?.email_mfa_verified_session_id === sessionId
 
-            if (!emailVerified) setMfaRedirect('email-challenge')
+            if (isBrowserExpired || !emailVerified) setMfaRedirect('email-challenge')
           }
         }
       )
