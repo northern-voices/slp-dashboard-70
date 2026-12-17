@@ -6,7 +6,9 @@ import { Label } from '@/components/ui/label'
 import { useToast } from '@/hooks/use-toast'
 import AuthLayout from '@/components/auth/AuthLayout'
 import { supabase } from '@/lib/supabase'
+import { rememberThisBrowser } from '@/lib/rememberedBrowser'
 import { ShieldCheck } from 'lucide-react'
+
 interface LocationState {
   from: { pathname: string }
 }
@@ -43,8 +45,10 @@ const MfaChallenge = () => {
 
     setIsLoading(true)
     try {
-      const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code })
+      const { data, error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code })
       if (error) throw error
+
+      await rememberThisBrowser(data.user.id)
       navigate(from, { replace: true })
     } catch {
       toast({
