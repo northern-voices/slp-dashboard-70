@@ -28,6 +28,7 @@ interface FormValues {
   provision_status: ProvisionStatus | ''
   label: string
   additional_notes: string
+  file: File | undefined
 }
 
 const AttendanceSheetModal = ({ isOpen, onClose, schoolId }: AttendanceSheetModalProps) => {
@@ -39,15 +40,16 @@ const AttendanceSheetModal = ({ isOpen, onClose, schoolId }: AttendanceSheetModa
       provision_status: 'uploaded',
       label: `${format(new Date(), 'MMMM')} Attendance`,
       additional_notes: '',
+      file: undefined,
     },
   })
 
   const provisionStatus = form.watch('provision_status')
-  const file = form.watch('file' as keyof FormValues) as unknown as File | undefined
+  const file = form.watch('file')
 
   const handleFilesSelected = (files: File[]) => {
     const [selectedFile] = files
-    form.setValue('file' as keyof FormValues, selectedFile as unknown as string)
+    form.setValue('file', selectedFile)
   }
 
   const handleClose = () => {
@@ -122,7 +124,7 @@ const AttendanceSheetModal = ({ isOpen, onClose, schoolId }: AttendanceSheetModa
               value={form.watch('provision_status')}
               onValueChange={val => {
                 form.setValue('provision_status', val as ProvisionStatus)
-                form.setValue('file' as keyof FormValues, undefined as unknown as string)
+                form.setValue('file', undefined)
               }}>
               <SelectTrigger>
                 <SelectValue placeholder='Select status' />
