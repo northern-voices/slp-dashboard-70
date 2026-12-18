@@ -40,7 +40,7 @@ const AppSidebar = ({ userName = 'Dr. Sarah Johnson', className }: AppSidebarPro
         <SidebarHeader />
 
         <SidebarContent className='px-3 py-2'>
-          <div className='space-y-8'>
+          <div className='space-y-2'>
             {navigationGroups.map(group => (
               <SidebarNavigationGroup key={group.label} group={group} />
             ))}
