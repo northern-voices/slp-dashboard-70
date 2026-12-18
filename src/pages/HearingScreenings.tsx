@@ -10,6 +10,7 @@ import { useHearingScreenings } from '@/hooks/screenings/use-hearing-screenings'
 import { Screening } from '@/types/database'
 import HearingScreeningsSkeleton from '@/components/skeletons/HearingScreeningsSkeleton'
 import { getCurrentAcademicYear } from '@/lib/academicYear'
+import { paths } from '@/lib/paths'
 
 const HearingScreenings = () => {
   const { currentSchool } = useCurrentSchool()
@@ -41,11 +42,7 @@ const HearingScreenings = () => {
   }, [screenings])
 
   const handleCreateScreening = () => {
-    if (currentSchool?.id) {
-      navigate(`/school/${currentSchool.id}/screening/hearing`)
-    } else {
-      navigate('/screening/hearing')
-    }
+    navigate(paths.hearing.screeningCreate(currentSchool?.id))
   }
 
   const clearAllFilters = () => {
