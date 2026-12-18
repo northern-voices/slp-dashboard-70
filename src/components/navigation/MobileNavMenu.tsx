@@ -1,18 +1,16 @@
-import React, { useState } from 'react'
-import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { Button } from '@/components/ui/button'
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Menu, X, Home, Users, FileText, Settings, Building2 } from 'lucide-react'
-import { useNavigate, useLocation, Link } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOrganization } from '@/contexts/OrganizationContext'
 import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
 import SchoolSelector from '@/components/SchoolSelector'
 import { getNavigationGroups } from '@/components/sidebar/sidebarNavigationData'
-import { cn } from '@/lib/utils'
 import { SCHOOL_FREE_ROUTES } from '@/constants/app'
 import { SLPProfile } from '@/types/database'
 import { UserRole } from '@/types/database'
+import MobileNavGroup from './MobileNavGroup'
 
 interface MobileNavMenuProps {
   isOpen: boolean
@@ -38,7 +36,6 @@ const MobileNavMenu = ({
   userName = 'Dr. Sarah Johnson',
   userProfile,
 }: MobileNavMenuProps) => {
-  const navigate = useNavigate()
   const location = useLocation()
   const { logout } = useAuth()
   const { currentOrganization } = useOrganization()
@@ -112,33 +109,7 @@ const MobileNavMenu = ({
           <div className='flex-1 p-4 overflow-y-auto'>
             <nav className='space-y-6'>
               {navigationGroups.map(group => (
-                <div key={group.label} className='space-y-3'>
-                  <h3 className='px-2 text-xs font-semibold tracking-wider text-gray-400 uppercase'>
-                    {group.label}
-                  </h3>
-                  <div className='space-y-1'>
-                    {group.items.map(item => (
-                      <Link
-                        key={item.title}
-                        to={item.url}
-                        onClick={onClose}
-                        className={cn(
-                          'flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 min-h-[44px]',
-                          item.isActive
-                            ? 'bg-blue-50 text-blue-700 shadow-sm'
-                            : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
-                        )}>
-                        <item.icon
-                          className={cn(
-                            'w-5 h-5',
-                            item.isActive ? 'text-blue-600' : 'text-gray-400'
-                          )}
-                        />
-                        <span>{item.title}</span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
+                <MobileNavGroup key={group.label} group={group} onNavigate={onClose} />
               ))}
             </nav>
           </div>
