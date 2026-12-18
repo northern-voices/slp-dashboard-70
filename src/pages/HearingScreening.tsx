@@ -14,6 +14,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { schoolGradesApi } from '@/api/schoolGrades'
 import { useRedirectOnSchoolChange } from '@/hooks/use-redirect-on-school-change'
 import { getCurrentAcademicYear } from '@/lib/academicYear'
+import { paths } from '@/lib/paths'
 
 const HearingScreeningContent = () => {
   const { studentId } = useParams<{
@@ -26,6 +27,10 @@ const HearingScreeningContent = () => {
   const { user } = useAuth()
 
   useRedirectOnSchoolChange('/screenings/hearing')
+
+  const exitPath = studentId
+    ? paths.studentProfile(currentSchool?.id, studentId)
+    : paths.hearing.screenings(currentSchool?.id)
 
   // Use React Query hook to fetch student
   const { data: student = null, isLoading: loading } = useStudent(studentId)
@@ -174,17 +179,13 @@ const HearingScreeningContent = () => {
     }
   }
   const handleCancel = () => {
-    if (studentId) {
-      navigate(`/students/${studentId}`)
-    } else if (currentSchool) {
-      navigate(`/school/${currentSchool.id}/screenings/hearing`)
-    } else {
-      navigate('/screenings/hearing')
-    }
+    navigate(exitPath)
   }
+
   const handleViewDrafts = () => {
     navigate('/drafts')
   }
+
   const userName = userProfile
     ? `${userProfile.first_name} ${userProfile.last_name}`
     : 'Dr. Sarah Johnson'
@@ -245,11 +246,7 @@ const HearingScreeningContent = () => {
             existingStudent={student}
             onNewScreening={() => {}}
             onGoToDashboard={() => {
-              if (currentSchool) {
-                navigate(`/school/${currentSchool.id}/screenings/hearing`)
-              } else {
-                navigate('/screenings/hearing')
-              }
+              navigate(paths.hearing.screenings(currentSchool?.id))
             }}
           />
         </div>
