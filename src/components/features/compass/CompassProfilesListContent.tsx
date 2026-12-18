@@ -33,7 +33,8 @@ import { useToast } from '@/hooks/use-toast'
 import { useDeleteCompassProfile } from '@/hooks/compass/use-compass-profiles-mutations'
 import { parseDateSafely } from '@/utils/dateUtils'
 import type { CompassProfileSummary } from '@/types/compass'
-import { canDeleteCompassProfile, compassProfilesPath } from './compassFormUtils'
+import { paths } from '@/lib/paths'
+import { canDeleteCompassProfile } from './compassFormUtils'
 
 interface CompassProfilesListContentProps {
   profiles: CompassProfileSummary[]
@@ -58,7 +59,7 @@ const CompassProfilesListContent = ({
   const [profileToDelete, setProfileToDelete] = useState<CompassProfileSummary | null>(null)
 
   const handleOpen = (profile: CompassProfileSummary) => {
-    navigate(compassProfilesPath(currentSchool?.id, `/${profile.id}`))
+    navigate(paths.compass.profileDetail(currentSchool?.id, profile.id))
   }
 
   const handleConfirmDelete = () => {
