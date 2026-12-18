@@ -38,6 +38,10 @@ export interface NavigationGroup {
   items: NavigationItem[]
 }
 
+export const getNavGroupStorageKey = (groupLabel: string): string => {
+  return `navGroupOpen_${groupLabel}`
+}
+
 export const getNavigationGroups = (
   location: Location,
   userRole: string | null,
