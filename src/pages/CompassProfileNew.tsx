@@ -8,10 +8,8 @@ import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
 import { useStudent } from '@/hooks/students/use-students'
 import { useToast } from '@/hooks/use-toast'
 import { useCreateCompassProfile } from '@/hooks/compass/use-compass-profiles-mutations'
-import {
-  buildCompassCreateInput,
-  compassProfilesPath,
-} from '@/components/features/compass/compassFormUtils'
+import { buildCompassCreateInput } from '@/components/features/compass/compassFormUtils'
+import { paths } from '@/lib/paths'
 import type { Student } from '@/types/database'
 
 const CompassProfileNew = () => {
@@ -35,7 +33,9 @@ const CompassProfileNew = () => {
 
     createProfile.mutate(createInput, {
       onSuccess: profile => {
-        navigate(compassProfilesPath(currentSchool?.id, `/${profile.id}`), { replace: true })
+        navigate(paths.compass.profileDetail(currentSchool?.id, profile.id), {
+          replace: true,
+        })
       },
       onError: error => {
         toast({
