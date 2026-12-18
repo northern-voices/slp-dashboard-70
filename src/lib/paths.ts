@@ -1,4 +1,5 @@
 type SchoolId = string | null | undefined
+type OptionalId = string | null | undefined
 
 const schoolPath = (schoolId: SchoolId, subPath = ''): string => {
   if (!schoolId) {
@@ -6,6 +7,14 @@ const schoolPath = (schoolId: SchoolId, subPath = ''): string => {
   }
 
   return `/school/${schoolId}${subPath}`
+}
+
+const withOptionalId = (basePath: string, id: OptionalId): string => {
+  if (!id) {
+    return basePath
+  }
+
+  return `${basePath}/${id}`
 }
 
 export const paths = {
@@ -16,6 +25,10 @@ export const paths = {
 
   speech: {
     screenings: (schoolId: SchoolId) => schoolPath(schoolId, '/screenings'),
+    screeningCreate: (schoolId: SchoolId, studentId?: OptionalId) =>
+      schoolPath(schoolId, withOptionalId('/screening/speech', studentId)),
+    screeningEdit: (schoolId: SchoolId, screeningId: string) =>
+      schoolPath(schoolId, `/edit-screening/${screeningId}`),
     caseload: (schoolId: SchoolId) => schoolPath(schoolId, '/caseload'),
     meetings: (schoolId: SchoolId) => schoolPath(schoolId, '/monthly-meetings'),
     meetingCreate: (schoolId: SchoolId) => schoolPath(schoolId, '/monthly-meetings/create'),
@@ -25,6 +38,10 @@ export const paths = {
 
   hearing: {
     screenings: (schoolId: SchoolId) => schoolPath(schoolId, '/screenings/hearing'),
+    screeningCreate: (schoolId: SchoolId, studentId?: OptionalId) =>
+      schoolPath(schoolId, withOptionalId('/screening/hearing', studentId)),
+    screeningEdit: (schoolId: SchoolId, screeningId: string) =>
+      schoolPath(schoolId, `/edit-hearing-screening/${screeningId}`),
   },
 
   compass: {
