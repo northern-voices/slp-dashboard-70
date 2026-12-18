@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Upload } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import { cn } from '@/lib/utils'
@@ -28,6 +28,11 @@ const isAcceptedFile = (file: File, accept: string): boolean => {
   })
 }
 
+const isFileDrag = (event: DragEvent): boolean => {
+  const dragTypes = event.dataTransfer?.types ?? []
+  return Array.from(dragTypes).includes('Files')
+}
+
 interface FileDropZoneProps {
   onFilesSelected: (files: File[]) => void
   multiple?: boolean
@@ -43,6 +48,32 @@ const FileDropZone = ({
 
   const { toast } = useToast()
   const fileInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    const blockFileDragOver = (event: DragEvent) => {
+      if (event.defaultPrevented) return
+      if (!isFileDrag(event)) return
+
+      event.preventDefault()
+
+      if (event.dataTransfer) {
+        event.dataTransfer.dropEffect = 'none'
+      }
+    }
+
+    const blockFileDrop = (event: DragEvent) => {
+      if (!isFileDrag(event)) return
+      event.preventDefault()
+    }
+
+    window.addEventListener('dragover', blockFileDragOver)
+    window.addEventListener('drop', blockFileDrop)
+
+    return () => {
+      window.removeEventListener('dragover', blockFileDragOver)
+      window.removeEventListener('drop', blockFileDrop)
+    }
+  }, [])
 
   const handleIncomingFiles = (incomingFiles: File[]) => {
     const acceptedFiles = incomingFiles.filter(file => isAcceptedFile(file, accept))
