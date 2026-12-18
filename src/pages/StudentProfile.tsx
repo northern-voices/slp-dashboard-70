@@ -13,6 +13,7 @@ import ConsentFormsSection from '@/components/students/ConsentFormsSection'
 import DocumentsSection from '@/components/students/DocumentsSection'
 import StudentProfileSkeleton from '@/components/skeletons/StudentProfileSkeleton'
 import StudentPageCustomizableGoalSheetsTable from '@/components/features/goalSheets/StudentPageCustomizableGoalSheetsTable'
+import { paths } from '@/lib/paths'
 
 const StudentProfileContent = () => {
   const { studentId, schoolId } = useParams<{ studentId: string; schoolId: string }>()
@@ -54,59 +55,37 @@ const StudentProfileContent = () => {
   const handleNavigatePrevious = () => {
     if (currentStudentIndex > 0) {
       const previousStudent = allStudents[currentStudentIndex - 1]
-      if (schoolId) {
-        navigate(`/school/${schoolId}/students/${previousStudent.id}`)
-      } else {
-        navigate(`/students/${previousStudent.id}`)
-      }
+      navigate(paths.studentProfile(schoolId, previousStudent.id))
     }
   }
 
   const handleNavigateNext = () => {
     if (currentStudentIndex < allStudents.length - 1) {
       const nextStudent = allStudents[currentStudentIndex + 1]
-      if (schoolId) {
-        navigate(`/school/${schoolId}/students/${nextStudent.id}`)
-      } else {
-        navigate(`/students/${nextStudent.id}`)
-      }
+      navigate(paths.studentProfile(schoolId, nextStudent.id))
     }
   }
 
   const handleNavigateBack = () => {
-    // If user came from hearing screenings, go back to hearing screenings
     if (fromHearingScreenings) {
-      if (schoolId) {
-        navigate(`/school/${schoolId}/screenings/hearing`)
-      } else {
-        navigate('/screenings/hearing')
-      }
-    } else if (fromScreenings) {
-      // If user came from speech screenings, go back to screenings
-      if (schoolId) {
-        navigate(`/school/${schoolId}/screenings`)
-      } else {
-        navigate('/screenings')
-      }
-    } else {
-      navigate(-1)
+      navigate(paths.hearing.screenings(schoolId))
+      return
     }
+
+    if (fromScreenings) {
+      navigate(paths.speech.screenings(schoolId))
+      return
+    }
+
+    navigate(-1)
   }
 
   const handleAddHearingScreening = () => {
-    if (schoolId) {
-      navigate(`/school/${schoolId}/screening/hearing/${studentId}`)
-    } else {
-      navigate(`/screening/hearing/${studentId}`)
-    }
+    navigate(paths.hearing.screeningCreate(schoolId, studentId))
   }
 
   const handleAddSpeechScreening = () => {
-    if (schoolId) {
-      navigate(`/school/${schoolId}/screening/speech/${studentId}`)
-    } else {
-      navigate(`/screening/speech/${studentId}`)
-    }
+    navigate(paths.speech.screeningCreate(schoolId, studentId))
   }
 
   if (loading) return <StudentProfileSkeleton />
