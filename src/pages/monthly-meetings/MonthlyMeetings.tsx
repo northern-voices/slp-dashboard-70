@@ -10,6 +10,7 @@ import AttendanceSheetsSection from '@/components/caseload/AttendanceSheetsSecti
 import { useMonthlyMeetingsBySchool } from '@/hooks/monthly-meetings/use-monthly-meetings-queries'
 import { getCurrentAcademicYear } from '@/lib/academicYear'
 import { parseDateSafely } from '@/utils/dateUtils'
+import { paths } from '@/lib/paths'
 
 const buttonLabels: Record<string, string> = {
   progress_checkin: 'Create Monthly Meeting',
@@ -42,11 +43,9 @@ const MonthlyMeetingsContent = () => {
   }, [meetings])
 
   const handleCreateMeeting = () => {
-    const path = currentSchool?.id
-      ? `/school/${currentSchool.id}/monthly-meetings/create`
-      : '/monthly-meetings/create'
+    const createMeetingPath = paths.speech.meetingCreate(currentSchool?.id)
 
-    navigate(path, { state: { meeting_type: activeTab } })
+    navigate(createMeetingPath, { state: { meeting_type: activeTab } })
   }
 
   return (
