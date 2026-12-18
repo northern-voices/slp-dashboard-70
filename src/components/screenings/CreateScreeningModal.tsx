@@ -3,6 +3,8 @@ import { User, Mic } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
+import { paths } from '@/lib/paths'
 
 interface CreateScreeningModalProps {
   isOpen: boolean
@@ -11,10 +13,11 @@ interface CreateScreeningModalProps {
 
 const CreateScreeningModal = ({ isOpen, onClose }: CreateScreeningModalProps) => {
   const navigate = useNavigate()
+  const { currentSchool } = useCurrentSchool()
 
   const handleCreateScreening = () => {
     onClose()
-    navigate('/screening/speech')
+    navigate(paths.speech.screeningCreate(currentSchool?.id))
   }
 
   return (
