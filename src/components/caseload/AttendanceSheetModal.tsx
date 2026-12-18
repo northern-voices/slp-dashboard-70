@@ -1,4 +1,3 @@
-import { useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { format } from 'date-fns'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -16,7 +15,8 @@ import {
 import { useToast } from '@/hooks/use-toast'
 import { useUploadAttendanceSheet } from '@/hooks/attendanceSheets/use-attendance-sheets'
 import { ProvisionStatus } from '@/api/attendanceSheets'
-import { Upload, Loader2, CheckCircle2 } from 'lucide-react'
+import { Loader2, CheckCircle2 } from 'lucide-react'
+import FileDropZone from '@/components/common/FileDropZone'
 
 interface AttendanceSheetModalProps {
   isOpen: boolean
@@ -32,7 +32,6 @@ interface FormValues {
 
 const AttendanceSheetModal = ({ isOpen, onClose, schoolId }: AttendanceSheetModalProps) => {
   const { toast } = useToast()
-  const fileInputRef = useRef<HTMLInputElement>(null)
   const uploadMutation = useUploadAttendanceSheet(schoolId)
 
   const form = useForm<FormValues>({
@@ -46,16 +45,13 @@ const AttendanceSheetModal = ({ isOpen, onClose, schoolId }: AttendanceSheetModa
   const provisionStatus = form.watch('provision_status')
   const file = form.watch('file' as keyof FormValues) as unknown as File | undefined
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selected = e.target.files?.[0]
-    if (selected) {
-      form.setValue('file' as keyof FormValues, selected as unknown as string)
-    }
+  const handleFilesSelected = (files: File[]) => {
+    const [selectedFile] = files
+    form.setValue('file' as keyof FormValues, selectedFile as unknown as string)
   }
 
   const handleClose = () => {
     form.reset()
-    if (fileInputRef.current) fileInputRef.current.value = ''
     onClose()
   }
 
@@ -127,7 +123,6 @@ const AttendanceSheetModal = ({ isOpen, onClose, schoolId }: AttendanceSheetModa
               onValueChange={val => {
                 form.setValue('provision_status', val as ProvisionStatus)
                 form.setValue('file' as keyof FormValues, undefined as unknown as string)
-                if (fileInputRef.current) fileInputRef.current.value = ''
               }}>
               <SelectTrigger>
                 <SelectValue placeholder='Select status' />
@@ -153,29 +148,14 @@ const AttendanceSheetModal = ({ isOpen, onClose, schoolId }: AttendanceSheetModa
               <Label>
                 File <span className='text-destructive'>*</span>
               </Label>
-              <div className='flex items-center gap-3'>
-                <Button
-                  type='button'
-                  variant='outline'
-                  size='sm'
-                  onClick={() => fileInputRef.current?.click()}>
-                  <Upload className='w-4 h-4 mr-2' />
-                  Choose File
-                </Button>
-                {file && (
-                  <span className='flex items-center gap-1 text-sm text-muted-foreground'>
-                    <CheckCircle2 className='w-4 h-4 text-green-500' />
-                    {(file as File).name}
-                  </span>
-                )}
-              </div>
-              <input
-                ref={fileInputRef}
-                type='file'
-                accept='image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-                className='hidden'
-                onChange={handleFileChange}
-              />
+              <FileDropZone onFilesSelected={handleFilesSelected} />
+
+              {file && (
+                <span className='flex items-center gap-1 text-sm text-muted-foreground'>
+                  <CheckCircle2 className='w-4 h-4 text-green-500' />
+                  {file.name}
+                </span>
+              )}
             </div>
           )}
 
