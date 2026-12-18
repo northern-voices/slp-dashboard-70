@@ -20,6 +20,8 @@ const withOptionalId = (basePath: string, id: OptionalId): string => {
 export const paths = {
   dashboard: (schoolId: SchoolId) => schoolPath(schoolId),
   students: (schoolId: SchoolId) => schoolPath(schoolId, '/students'),
+  studentProfile: (schoolId: SchoolId, studentId: string) =>
+    schoolPath(schoolId, `/students/${studentId}`),
   consent: (schoolId: SchoolId) => schoolPath(schoolId, '/consent'),
   reports: (schoolId: SchoolId) => schoolPath(schoolId, '/speech-screening-reports'),
 
