@@ -22,6 +22,7 @@ import ScreeningsSkeleton from '@/components/skeletons/ScreeningsSkeleton'
 import ReportsSkeleton from '@/components/skeletons/ReportsSkeleton'
 import CaseloadSkeleton from '../skeletons/CaseloadSkeleton'
 import { canAccessCompass } from '@/lib/compassAccess'
+import { canUseProgram, ProgramKey } from '@/constants/programs'
 
 export interface NavigationItem {
   title: string
@@ -33,6 +34,7 @@ export interface NavigationItem {
 
 export interface NavigationGroup {
   label: string
+  program?: ProgramKey
   items: NavigationItem[]
 }
 
@@ -48,7 +50,7 @@ export const getNavigationGroups = (
   const userId = userProfile?.id
   const isCompassHidden = typeof userId !== 'string' || !canAccessCompass(userId)
 
-  const mainItems: NavigationItem[] = [
+  const overviewItems: NavigationItem[] = [
     {
       title: 'Dashboard',
       url: useSchoolRoutes ? `/school/${currentSchool.id}` : '/',
@@ -68,24 +70,14 @@ export const getNavigationGroups = (
       skeleton: StudentsSkeleton,
     },
     {
-      title: 'Speech Screenings',
-      url: useSchoolRoutes ? `/school/${currentSchool.id}/screenings` : '/screenings',
-      icon: Stethoscope,
+      title: 'Consent',
+      url: useSchoolRoutes ? `/school/${currentSchool.id}/consent` : '/consent',
+      icon: ShieldCheck,
       isActive:
-        location.pathname === '/screenings' ||
-        (useSchoolRoutes && location.pathname === `/school/${currentSchool.id}/screenings`),
-      skeleton: ScreeningsSkeleton,
-    },
-    {
-      title: 'Hearing Screenings',
-      url: useSchoolRoutes
-        ? `/school/${currentSchool.id}/screenings/hearing`
-        : '/screenings/hearing',
-      icon: Ear,
-      isActive:
-        location.pathname === '/screenings/hearing' ||
-        (useSchoolRoutes && location.pathname === `/school/${currentSchool.id}/screenings/hearing`),
-      skeleton: HearingScreeningsSkeleton,
+        location.pathname === '/consent' ||
+        (useSchoolRoutes && location.pathname.startsWith(`/school/${currentSchool.id}/consent`)),
+
+      skeleton: CaseloadSkeleton,
     },
     {
       title: 'Reports',
@@ -99,56 +91,13 @@ export const getNavigationGroups = (
           location.pathname.startsWith(`/school/${currentSchool.id}/speech-screening-reports`)),
       skeleton: ReportsSkeleton,
     },
-    {
-      title: 'Meetings',
-      url: useSchoolRoutes ? `/school/${currentSchool.id}/monthly-meetings` : '/monthly-meetings',
-      icon: Building2,
-      isActive:
-        location.pathname === '/monthly-meetings' ||
-        (useSchoolRoutes &&
-          location.pathname.startsWith(`/school/${currentSchool.id}/monthly-meetings`)),
-      skeleton: MonthlyMeetingsSkeleton,
-    },
-    {
-      title: 'Caseload',
-      url: useSchoolRoutes ? `/school/${currentSchool.id}/caseload` : '/caseload',
-      icon: ClipboardList,
-      isActive:
-        location.pathname === '/caseload' ||
-        (useSchoolRoutes && location.pathname.startsWith(`/school/${currentSchool.id}/caseload`)),
-
-      skeleton: CaseloadSkeleton,
-    },
-    {
-      title: 'Consent',
-      url: useSchoolRoutes ? `/school/${currentSchool.id}/consent` : '/consent',
-      icon: ShieldCheck,
-      isActive:
-        location.pathname === '/consent' ||
-        (useSchoolRoutes && location.pathname.startsWith(`/school/${currentSchool.id}/consent`)),
-
-      skeleton: CaseloadSkeleton,
-    },
-    {
-      title: 'Compass',
-      url: useSchoolRoutes ? `/school/${currentSchool.id}/compass-profiles` : '/compass-profiles',
-      icon: Compass,
-      isActive:
-        location.pathname.startsWith('/compass-profiles') ||
-        (useSchoolRoutes &&
-          location.pathname.startsWith(`/school/${currentSchool.id}/compass-profiles`)),
-
-      skeleton: CaseloadSkeleton,
-    },
     // {
     //   title: 'Documents',
     //   url: useSchoolRoutes ? `/school/${currentSchool.id}/documents` : '/documents',
     //   icon: FileText,
     //   isActive:
     //     location.pathname === '/documents' ||
-    //     (useSchoolRoutes &&
-    //       location.pathname.startsWith(`/school/${currentSchool.id}/documents`)),
-    //
+    //     (useSchoolRoutes && location.pathname.startsWith(`/school/${currentSchool.id}/documents`)),
     //   skeleton: CaseloadSkeleton,
     // },
     // {
@@ -160,20 +109,84 @@ export const getNavigationGroups = (
     //     (useSchoolRoutes &&
     //       location.pathname.startsWith(`/school/${currentSchool.id}/school-support`)),
     // },
-  ].filter(
-    item =>
-      !(userRole === 'hearing_technician' && item.title === 'Speech Screenings') &&
-      !(userRole === 'hearing_technician' && item.title === 'Compass') &&
-      !(isCompassHidden && item.title === 'Compass') &&
-      !(userRole === 'slp' && item.title === 'Hearing Screenings')
-  )
+  ]
 
-  const groups: NavigationGroup[] = [
+  const speechItems: NavigationItem[] = [
     {
-      label: 'Main Menu',
-      items: mainItems,
+      title: 'Screenings',
+      url: useSchoolRoutes ? `/school/${currentSchool.id}/screenings` : '/screenings',
+      icon: Stethoscope,
+      isActive:
+        location.pathname === '/screenings' ||
+        (useSchoolRoutes && location.pathname === `/school/${currentSchool.id}/screenings`),
+      skeleton: ScreeningsSkeleton,
+    },
+    {
+      title: 'Caseload',
+      url: useSchoolRoutes ? `/school/${currentSchool.id}/caseload` : '/caseload',
+      icon: ClipboardList,
+      isActive:
+        location.pathname === '/caseload' ||
+        (useSchoolRoutes && location.pathname.startsWith(`/school/${currentSchool.id}/caseload`)),
+      skeleton: CaseloadSkeleton,
+    },
+    {
+      title: 'Meetings',
+      url: useSchoolRoutes ? `/school/${currentSchool.id}/monthly-meetings` : '/monthly-meetings',
+      icon: Building2,
+      isActive:
+        location.pathname === '/monthly-meetings' ||
+        (useSchoolRoutes &&
+          location.pathname.startsWith(`/school/${currentSchool.id}/monthly-meetings`)),
+      skeleton: MonthlyMeetingsSkeleton,
     },
   ]
 
-  return groups
+  const hearingItems: NavigationItem[] = [
+    {
+      title: 'Screenings',
+      url: useSchoolRoutes
+        ? `/school/${currentSchool.id}/screenings/hearing`
+        : '/screenings/hearing',
+      icon: Ear,
+      isActive:
+        location.pathname === '/screenings/hearing' ||
+        (useSchoolRoutes && location.pathname === `/school/${currentSchool.id}/screenings/hearing`),
+      skeleton: HearingScreeningsSkeleton,
+    },
+  ]
+
+  const compassItems: NavigationItem[] = [
+    {
+      title: 'Profiles',
+      url: useSchoolRoutes ? `/school/${currentSchool.id}/compass-profiles` : '/compass-profiles',
+      icon: Compass,
+      isActive:
+        location.pathname.startsWith('/compass-profiles') ||
+        (useSchoolRoutes &&
+          location.pathname.startsWith(`/school/${currentSchool.id}/compass-profiles`)),
+      skeleton: CaseloadSkeleton,
+    },
+  ]
+
+  const allGroups: NavigationGroup[] = [
+    { label: 'Overview', items: overviewItems },
+    { label: 'Speech', program: 'speech', items: speechItems },
+    { label: 'Hearing', program: 'hearing', items: hearingItems },
+    { label: 'Compass', program: 'compass', items: compassItems },
+  ]
+
+  const visibleGroups = allGroups.filter(group => {
+    if (!group.program) {
+      return true
+    }
+
+    if (group.program === 'compass' && isCompassHidden) {
+      return false
+    }
+
+    return canUseProgram(group.program, userRole)
+  })
+
+  return visibleGroups
 }
