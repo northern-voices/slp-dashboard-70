@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
@@ -16,7 +16,8 @@ import { useToast } from '@/hooks/use-toast'
 import { useUploadDocument } from '@/hooks/students/use-documents'
 import { DocumentType } from '@/api/documents'
 import { Student } from '@/types/database'
-import { Upload, Loader2, CheckCircle2, X } from 'lucide-react'
+import { Loader2, CheckCircle2, X } from 'lucide-react'
+import FileDropZone from '@/components/common/FileDropZone'
 
 interface DocumentModalProps {
   isOpen: boolean
@@ -39,7 +40,7 @@ const DocumentModal = ({ isOpen, onClose, student }: DocumentModalProps) => {
   const [selectedFiles, setSelectedFiles] = useState<SelectedFile[]>([])
 
   const { toast } = useToast()
-  const fileInputRef = useRef<HTMLInputElement>(null)
+
   const uploadMutation = useUploadDocument(student.id)
 
   const form = useForm<DocumentFormValues>({
@@ -48,19 +49,15 @@ const DocumentModal = ({ isOpen, onClose, student }: DocumentModalProps) => {
     },
   })
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selected = Array.from(e.target.files ?? [])
-    if (selected.length > 0) {
-      setSelectedFiles(prev => [
-        ...prev,
-        ...selected.map(file => ({
-          key: `${file.name}-${file.size}-${Date.now()}-${Math.random()}`,
-          file,
-          documentType: '' as DocumentType | '',
-          title: '',
-        })),
-      ])
-    }
+  const handleFilesSelected = (files: File[]) => {
+    const newFiles: SelectedFile[] = files.map(file => ({
+      key: `${file.name}-${file.size}-${Date.now()}-${Math.random()}`,
+      file,
+      documentType: '',
+      title: '',
+    }))
+
+    setSelectedFiles(prev => [...prev, ...newFiles])
   }
 
   const removeFile = (key: string) => {
@@ -78,7 +75,6 @@ const DocumentModal = ({ isOpen, onClose, student }: DocumentModalProps) => {
   const handleClose = () => {
     form.reset()
     setSelectedFiles([])
-    if (fileInputRef.current) fileInputRef.current.value = ''
     onClose()
   }
 
@@ -163,24 +159,7 @@ const DocumentModal = ({ isOpen, onClose, student }: DocumentModalProps) => {
           {/* Files */}
           <div className='space-y-2'>
             <Label>Files</Label>
-            <div>
-              <Button
-                type='button'
-                variant='outline'
-                size='sm'
-                onClick={() => fileInputRef.current?.click()}>
-                <Upload className='w-4 h-4 mr-2' />
-                Choose Files
-              </Button>
-            </div>
-            <input
-              ref={fileInputRef}
-              type='file'
-              multiple
-              accept='image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-              className='hidden'
-              onChange={handleFileChange}
-            />
+            <FileDropZone multiple onFilesSelected={handleFilesSelected} />
 
             {selectedFiles.length > 0 && (
               <div className='space-y-2'>
@@ -213,7 +192,9 @@ const DocumentModal = ({ isOpen, onClose, student }: DocumentModalProps) => {
                       <SelectContent>
                         <SelectItem value='goal_sheet'>Goal Sheet</SelectItem>
                         <SelectItem value='initial_speech_report'>Initial Speech Report</SelectItem>
-                        <SelectItem value='progress_speech_report'>Progress Speech Report</SelectItem>
+                        <SelectItem value='progress_speech_report'>
+                          Progress Speech Report
+                        </SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
