@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
@@ -16,7 +16,8 @@ import { useToast } from '@/hooks/use-toast'
 import { useUploadConsentForm } from '@/hooks/students/use-consent-forms'
 import { ConsentPurpose } from '@/api/consentForms'
 import { Student } from '@/types/database'
-import { Upload, Loader2, CheckCircle2, X } from 'lucide-react'
+import { Loader2, CheckCircle2, X } from 'lucide-react'
+import FileDropZone from '@/components/common/FileDropZone'
 
 interface ConsentFormModalProps {
   isOpen: boolean
@@ -39,7 +40,6 @@ const ConsentFormModal = ({ isOpen, onClose, student }: ConsentFormModalProps) =
   const [selectedFiles, setSelectedFiles] = useState<SelectedFile[]>([])
 
   const { toast } = useToast()
-  const fileInputRef = useRef<HTMLInputElement>(null)
   const uploadMutation = useUploadConsentForm(student.id)
 
   const form = useForm<ConsentFormValues>({
@@ -49,18 +49,14 @@ const ConsentFormModal = ({ isOpen, onClose, student }: ConsentFormModalProps) =
     },
   })
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selected = Array.from(e.target.files ?? [])
-    if (selected.length > 0) {
-      setSelectedFiles(prev => [
-        ...prev,
-        ...selected.map(file => ({
-          key: `${file.name}-${file.size}-${Date.now()}-${Math.random()}`,
-          file,
-          purpose: '' as ConsentPurpose | '',
-        })),
-      ])
-    }
+  const handleFilesSelected = (files: File[]) => {
+    const newFiles: SelectedFile[] = files.map(file => ({
+      key: `${file.name}-${file.size}-${Date.now()}-${Math.random()}`,
+      file,
+      purpose: '',
+    }))
+
+    setSelectedFiles(prev => [...prev, ...newFiles])
   }
 
   const removeFile = (key: string) => {
@@ -74,7 +70,6 @@ const ConsentFormModal = ({ isOpen, onClose, student }: ConsentFormModalProps) =
   const handleClose = () => {
     form.reset()
     setSelectedFiles([])
-    if (fileInputRef.current) fileInputRef.current.value = ''
     onClose()
   }
 
@@ -158,24 +153,7 @@ const ConsentFormModal = ({ isOpen, onClose, student }: ConsentFormModalProps) =
           {/* Files */}
           <div className='space-y-2'>
             <Label>Files</Label>
-            <div>
-              <Button
-                type='button'
-                variant='outline'
-                size='sm'
-                onClick={() => fileInputRef.current?.click()}>
-                <Upload className='w-4 h-4 mr-2' />
-                Choose Files
-              </Button>
-            </div>
-            <input
-              ref={fileInputRef}
-              type='file'
-              multiple
-              accept='image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-              className='hidden'
-              onChange={handleFileChange}
-            />
+            <FileDropZone multiple onFilesSelected={handleFilesSelected} />
 
             {selectedFiles.length > 0 && (
               <div className='space-y-2'>
