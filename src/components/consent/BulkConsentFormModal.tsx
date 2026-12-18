@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -14,8 +14,9 @@ import { useToast } from '@/hooks/use-toast'
 import { useBulkUploadConsentForms } from '@/hooks/students/use-consent-forms'
 import { useStudentsBySchool } from '@/hooks/students/use-students'
 import { ConsentPurpose } from '@/api/consentForms'
-import { Upload, Loader2, X, FileText } from 'lucide-react'
+import { Loader2, X, FileText } from 'lucide-react'
 import StudentPicker from './StudentPicker'
+import FileDropZone from '@/components/common/FileDropZone'
 
 interface BulkConsentFormModalProps {
   isOpen: boolean
@@ -33,28 +34,25 @@ interface FileRow {
 }
 
 const BulkConsentFormModal = ({ isOpen, onClose, schoolId }: BulkConsentFormModalProps) => {
-  const { toast } = useToast()
-  const fileInputRef = useRef<HTMLInputElement>(null)
-  const { data: students = [] } = useStudentsBySchool(schoolId)
-  const bulkUploadMutation = useBulkUploadConsentForms()
-
   const [rows, setRows] = useState<FileRow[]>([])
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selected = Array.from(e.target.files ?? [])
-    if (selected.length > 0) {
-      setRows(prev => [
-        ...prev,
-        ...selected.map(file => ({
-          key: `${file.name}-${file.size}-${Date.now()}-${Math.random()}`,
-          file,
-          studentId: null,
-          purpose: null,
-          parentGuardian: '',
-          additionalNotes: '',
-        })),
-      ])
-    }
+  const { toast } = useToast()
+
+  const { data: students = [] } = useStudentsBySchool(schoolId)
+
+  const bulkUploadMutation = useBulkUploadConsentForms()
+
+  const handleFilesSelected = (files: File[]) => {
+    const newRows: FileRow[] = files.map(file => ({
+      key: `${file.name}-${file.size}-${Date.now()}-${Math.random()}`,
+      file,
+      studentId: null,
+      purpose: null,
+      parentGuardian: '',
+      additionalNotes: '',
+    }))
+
+    setRows(prev => [...prev, ...newRows])
   }
 
   const removeRow = (key: string) => {
@@ -67,7 +65,6 @@ const BulkConsentFormModal = ({ isOpen, onClose, schoolId }: BulkConsentFormModa
 
   const handleClose = () => {
     setRows([])
-    if (fileInputRef.current) fileInputRef.current.value = ''
     onClose()
   }
 
@@ -144,24 +141,7 @@ const BulkConsentFormModal = ({ isOpen, onClose, schoolId }: BulkConsentFormModa
         <div className='space-y-4'>
           <div className='space-y-1'>
             <Label>Files</Label>
-            <div>
-              <Button
-                type='button'
-                variant='outline'
-                size='sm'
-                onClick={() => fileInputRef.current?.click()}>
-                <Upload className='w-4 h-4 mr-2' />
-                Choose Files
-              </Button>
-            </div>
-            <input
-              ref={fileInputRef}
-              type='file'
-              multiple
-              accept='image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-              className='hidden'
-              onChange={handleFileChange}
-            />
+            <FileDropZone multiple onFilesSelected={handleFilesSelected} />
           </div>
 
           {rows.length > 0 && (
