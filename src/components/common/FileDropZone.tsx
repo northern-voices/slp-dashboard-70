@@ -100,12 +100,13 @@ const FileDropZone = ({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={cn(
-          'flex w-full flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed px-4 py-6 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-muted/50',
+          'flex min-h-40 w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-6 py-10 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-muted/50',
           isDraggingOver && 'border-primary bg-primary/5 text-foreground'
         )}>
-        <span className='pointer-events-none flex flex-col items-center gap-1'>
-          <Upload className='h-5 w-5' />
-          <span>{promptText}</span>
+        <span className='pointer-events-none flex flex-col items-center gap-2'>
+          <Upload className='h-8 w-8' />
+          <span className='font-medium'>{promptText}</span>
+          <span className='text-xs'>Images, PDFs, or Word documents</span>
         </span>
       </button>
 
