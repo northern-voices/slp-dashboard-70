@@ -17,6 +17,8 @@ import { Badge } from '@/components/ui/badge'
 import { FileText, ClipboardList } from 'lucide-react'
 import { format } from 'date-fns'
 import { parseDateSafely } from '@/utils/dateUtils'
+import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
+import { paths } from '@/lib/paths'
 
 const RescreeningContent = () => {
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null)
@@ -25,8 +27,14 @@ const RescreeningContent = () => {
   const navigate = useNavigate()
   const { toast } = useToast()
   const { userProfile } = useOrganization()
+  const { currentSchool } = useCurrentSchool()
 
   useRedirectOnSchoolChange('/screenings')
+
+  // Submit and Cancel both go back to where the rescreening was started from
+  const exitPath = studentId
+    ? paths.studentProfile(currentSchool?.id, studentId)
+    : paths.speech.screenings(currentSchool?.id)
 
   const { data: student = null, isLoading: loading } = useStudent(studentId)
 
@@ -41,19 +49,11 @@ const RescreeningContent = () => {
       description: 'Rescreening has been recorded successfully.',
     })
 
-    if (studentId) {
-      navigate(`/students/${studentId}`)
-    } else {
-      navigate('/screenings')
-    }
+    navigate(exitPath)
   }
 
   const handleCancel = () => {
-    if (studentId) {
-      navigate(`/students/${studentId}`)
-    } else {
-      navigate('/screenings')
-    }
+    navigate(exitPath)
   }
 
   const userName = userProfile
