@@ -23,6 +23,7 @@ import ReportsSkeleton from '@/components/skeletons/ReportsSkeleton'
 import CaseloadSkeleton from '../skeletons/CaseloadSkeleton'
 import { canAccessCompass } from '@/lib/compassAccess'
 import { canUseProgram, ProgramKey } from '@/constants/programs'
+import { paths } from '@/lib/paths'
 
 export interface NavigationItem {
   title: string
@@ -48,51 +49,41 @@ export const getNavigationGroups = (
   userProfile: Record<string, unknown> | null,
   currentSchool?: { id: string; name?: string } | null
 ): NavigationGroup[] => {
-  // Determine if we should use school-specific routes
-  const useSchoolRoutes = currentSchool && currentSchool.id
-
+  const schoolId = currentSchool?.id
   const userId = userProfile?.id
   const isCompassHidden = typeof userId !== 'string' || !canAccessCompass(userId)
+
+  const isCurrentPage = (url: string): boolean => location.pathname === url
+
+  const isWithinSection = (url: string): boolean => location.pathname.startsWith(url)
 
   const overviewItems: NavigationItem[] = [
     {
       title: 'Dashboard',
-      url: useSchoolRoutes ? `/school/${currentSchool.id}` : '/',
+      url: paths.dashboard(schoolId),
       icon: Home,
-      isActive:
-        location.pathname === '/' ||
-        (useSchoolRoutes && location.pathname === `/school/${currentSchool.id}`),
+      isActive: isCurrentPage(paths.dashboard(schoolId)),
       skeleton: DashboardSkeleton,
     },
     {
       title: 'Student Profiles',
-      url: useSchoolRoutes ? `/school/${currentSchool.id}/students` : '/students',
+      url: paths.students(schoolId),
       icon: GraduationCap,
-      isActive:
-        location.pathname.startsWith('/students') ||
-        (useSchoolRoutes && location.pathname.startsWith(`/school/${currentSchool.id}/students`)),
+      isActive: isWithinSection(paths.students(schoolId)),
       skeleton: StudentsSkeleton,
     },
     {
       title: 'Consent',
-      url: useSchoolRoutes ? `/school/${currentSchool.id}/consent` : '/consent',
+      url: paths.consent(schoolId),
       icon: ShieldCheck,
-      isActive:
-        location.pathname === '/consent' ||
-        (useSchoolRoutes && location.pathname.startsWith(`/school/${currentSchool.id}/consent`)),
-
+      isActive: isWithinSection(paths.consent(schoolId)),
       skeleton: CaseloadSkeleton,
     },
     {
       title: 'Reports',
-      url: useSchoolRoutes
-        ? `/school/${currentSchool.id}/speech-screening-reports`
-        : '/speech-screening-reports',
+      url: paths.reports(schoolId),
       icon: BarChart3,
-      isActive:
-        location.pathname === '/speech-screening-reports' ||
-        (useSchoolRoutes &&
-          location.pathname.startsWith(`/school/${currentSchool.id}/speech-screening-reports`)),
+      isActive: isWithinSection(paths.reports(schoolId)),
       skeleton: ReportsSkeleton,
     },
     // {
@@ -118,30 +109,23 @@ export const getNavigationGroups = (
   const speechItems: NavigationItem[] = [
     {
       title: 'Screenings',
-      url: useSchoolRoutes ? `/school/${currentSchool.id}/screenings` : '/screenings',
+      url: paths.speech.screenings(schoolId),
       icon: Stethoscope,
-      isActive:
-        location.pathname === '/screenings' ||
-        (useSchoolRoutes && location.pathname === `/school/${currentSchool.id}/screenings`),
+      isActive: isCurrentPage(paths.speech.screenings(schoolId)),
       skeleton: ScreeningsSkeleton,
     },
     {
       title: 'Caseload',
-      url: useSchoolRoutes ? `/school/${currentSchool.id}/caseload` : '/caseload',
+      url: paths.speech.caseload(schoolId),
       icon: ClipboardList,
-      isActive:
-        location.pathname === '/caseload' ||
-        (useSchoolRoutes && location.pathname.startsWith(`/school/${currentSchool.id}/caseload`)),
+      isActive: isWithinSection(paths.speech.caseload(schoolId)),
       skeleton: CaseloadSkeleton,
     },
     {
       title: 'Meetings',
-      url: useSchoolRoutes ? `/school/${currentSchool.id}/monthly-meetings` : '/monthly-meetings',
+      url: paths.speech.meetings(schoolId),
       icon: Building2,
-      isActive:
-        location.pathname === '/monthly-meetings' ||
-        (useSchoolRoutes &&
-          location.pathname.startsWith(`/school/${currentSchool.id}/monthly-meetings`)),
+      isActive: isWithinSection(paths.speech.meetings(schoolId)),
       skeleton: MonthlyMeetingsSkeleton,
     },
   ]
@@ -149,13 +133,9 @@ export const getNavigationGroups = (
   const hearingItems: NavigationItem[] = [
     {
       title: 'Screenings',
-      url: useSchoolRoutes
-        ? `/school/${currentSchool.id}/screenings/hearing`
-        : '/screenings/hearing',
+      url: paths.hearing.screenings(schoolId),
       icon: Ear,
-      isActive:
-        location.pathname === '/screenings/hearing' ||
-        (useSchoolRoutes && location.pathname === `/school/${currentSchool.id}/screenings/hearing`),
+      isActive: isCurrentPage(paths.hearing.screenings(schoolId)),
       skeleton: HearingScreeningsSkeleton,
     },
   ]
@@ -163,12 +143,9 @@ export const getNavigationGroups = (
   const compassItems: NavigationItem[] = [
     {
       title: 'Profiles',
-      url: useSchoolRoutes ? `/school/${currentSchool.id}/compass-profiles` : '/compass-profiles',
+      url: paths.compass.profiles(schoolId),
       icon: Compass,
-      isActive:
-        location.pathname.startsWith('/compass-profiles') ||
-        (useSchoolRoutes &&
-          location.pathname.startsWith(`/school/${currentSchool.id}/compass-profiles`)),
+      isActive: isWithinSection(paths.compass.profiles(schoolId)),
       skeleton: CaseloadSkeleton,
     },
   ]
