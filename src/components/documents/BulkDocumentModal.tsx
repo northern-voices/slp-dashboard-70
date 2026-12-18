@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -14,8 +14,9 @@ import { useToast } from '@/hooks/use-toast'
 import { useBulkUploadDocuments } from '@/hooks/students/use-documents'
 import { useStudentsBySchool } from '@/hooks/students/use-students'
 import { DocumentType } from '@/api/documents'
-import { Upload, Loader2, X, FileText } from 'lucide-react'
+import { Loader2, X, FileText } from 'lucide-react'
 import StudentPicker from '@/components/consent/StudentPicker'
+import FileDropZone from '@/components/common/FileDropZone'
 
 interface BulkDocumentModalProps {
   isOpen: boolean
@@ -33,26 +34,20 @@ interface FileRow {
 
 const BulkDocumentModal = ({ isOpen, onClose, schoolId }: BulkDocumentModalProps) => {
   const { toast } = useToast()
-  const fileInputRef = useRef<HTMLInputElement>(null)
   const { data: students = [] } = useStudentsBySchool(schoolId)
   const bulkUploadMutation = useBulkUploadDocuments()
 
   const [rows, setRows] = useState<FileRow[]>([])
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selected = Array.from(e.target.files ?? [])
-    if (selected.length > 0) {
-      setRows(prev => [
-        ...prev,
-        ...selected.map(file => ({
-          key: `${file.name}-${file.size}-${Date.now()}-${Math.random()}`,
-          file,
-          studentId: null,
-          documentType: null,
-          additionalNotes: '',
-        })),
-      ])
-    }
+  const handleFilesSelected = (files: File[]) => {
+    const newRows: FileRow[] = files.map(file => ({
+      key: `${file.name}-${file.size}-${Date.now()}-${Math.random()}`,
+      file,
+      studentId: null,
+      documentType: null,
+      additionalNotes: '',
+    }))
+    setRows(prev => [...prev, ...newRows])
   }
 
   const removeRow = (key: string) => {
@@ -65,7 +60,6 @@ const BulkDocumentModal = ({ isOpen, onClose, schoolId }: BulkDocumentModalProps
 
   const handleClose = () => {
     setRows([])
-    if (fileInputRef.current) fileInputRef.current.value = ''
     onClose()
   }
 
@@ -139,24 +133,7 @@ const BulkDocumentModal = ({ isOpen, onClose, schoolId }: BulkDocumentModalProps
         <div className='space-y-4'>
           <div className='space-y-1'>
             <Label>Files</Label>
-            <div>
-              <Button
-                type='button'
-                variant='outline'
-                size='sm'
-                onClick={() => fileInputRef.current?.click()}>
-                <Upload className='w-4 h-4 mr-2' />
-                Choose Files
-              </Button>
-            </div>
-            <input
-              ref={fileInputRef}
-              type='file'
-              multiple
-              accept='image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-              className='hidden'
-              onChange={handleFileChange}
-            />
+            <FileDropZone multiple onFilesSelected={handleFilesSelected} />
           </div>
 
           {rows.length > 0 && (
@@ -195,7 +172,9 @@ const BulkDocumentModal = ({ isOpen, onClose, schoolId }: BulkDocumentModalProps
                       <SelectContent>
                         <SelectItem value='goal_sheet'>Goal Sheet</SelectItem>
                         <SelectItem value='initial_speech_report'>Initial Speech Report</SelectItem>
-                        <SelectItem value='progress_speech_report'>Progress Speech Report</SelectItem>
+                        <SelectItem value='progress_speech_report'>
+                          Progress Speech Report
+                        </SelectItem>
                       </SelectContent>
                     </Select>
 
