@@ -12,6 +12,7 @@ import { schoolGradesApi, type SchoolGrade } from '@/api/schoolGrades'
 import { parseDateSafely } from '@/utils/dateUtils'
 import { MeetingTypeBadge } from '@/utils/meetingTypes'
 import MeetingStatusBadge from '@/components/monthly-meetings/MeetingStatusBadge'
+import { paths } from '@/lib/paths'
 
 interface MonthlyMeetingDetailsModalProps {
   isOpen: boolean
@@ -68,11 +69,8 @@ const MonthlyMeetingDetailsModal = ({
   if (!meeting) return null
 
   const handleEditMeeting = () => {
-    if (currentSchool?.id) {
-      navigate(`/school/${currentSchool.id}/monthly-meetings/edit/${meeting.id}`)
-    } else {
-      navigate(`/monthly-meetings/edit/${meeting.id}`)
-    }
+    navigate(paths.speech.meetingEdit(currentSchool?.id, meeting.id))
+
     onClose()
   }
 
