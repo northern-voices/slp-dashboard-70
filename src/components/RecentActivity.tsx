@@ -10,6 +10,7 @@ import { useScreenings } from '@/hooks/screenings'
 import { formatDistanceToNow } from 'date-fns'
 import { GraduationCap, FileText, Eye } from 'lucide-react'
 import { Screening } from '@/types/database'
+import { paths } from '@/lib/paths'
 
 const RecentActivity = () => {
   const navigate = useNavigate()
@@ -80,27 +81,15 @@ const RecentActivity = () => {
   }
 
   const handleViewStudent = (studentId: string) => {
-    if (currentSchool) {
-      navigate(`/school/${currentSchool.id}/students/${studentId}`)
-    } else {
-      navigate(`/students/${studentId}`)
-    }
+    navigate(paths.studentProfile(currentSchool?.id, studentId))
   }
 
   const handleViewScreenings = () => {
-    if (currentSchool) {
-      navigate(`/school/${currentSchool.id}/screenings`)
-    } else {
-      navigate('/screenings')
-    }
+    navigate(paths.speech.screenings(currentSchool?.id))
   }
 
   const handleViewStudents = () => {
-    if (currentSchool) {
-      navigate(`/school/${currentSchool.id}/students`)
-    } else {
-      navigate('/students')
-    }
+    navigate(paths.students(currentSchool?.id))
   }
 
   if (isLoading) {
