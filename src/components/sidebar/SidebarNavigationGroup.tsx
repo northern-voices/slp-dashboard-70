@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import {
   SidebarGroup,
@@ -9,21 +8,25 @@ import {
   SidebarMenuItem,
 } from '@/components/ui/sidebar'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { NavigationGroup } from './sidebarNavigationData'
+import { useLocalStorage } from '@/hooks/useLocalStorage'
+import { NavigationGroup, getNavGroupStorageKey } from './sidebarNavigationData'
 
 interface SidebarNavigationGroupProps {
   group: NavigationGroup
 }
 
 const SidebarNavigationGroup = ({ group }: SidebarNavigationGroupProps) => {
-  const [isOpen, setIsOpen] = useState(true)
+  const [isOpen, setIsOpen] = useLocalStorage<boolean>(getNavGroupStorageKey(group.label), true)
+
+  const hasActiveItem = group.items.some(item => item.isActive)
+  const isHeaderHighlighted = !isOpen && hasActiveItem
 
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       <SidebarGroup className='space-y-3'>
         <SidebarGroupLabel
           asChild
-          className='text-xs font-semibold text-gray-400 uppercase tracking-wider px-3'>
+          className={`text-xs font-semibold uppercase tracking-wider px-3 ${isHeaderHighlighted ? 'text-blue-600' : 'text-gray-400'}`}>
           <CollapsibleTrigger className='flex w-full items-center justify-between cursor-pointer hover:text-gray-600'>
             {group.label}
             <ChevronDown
