@@ -5,10 +5,6 @@ import type {
   CompassProfileWithItems,
 } from '@/types/compass'
 
-/** '/school/:id/compass-profiles' plus an optional suffix, e.g. '/new' or '/<profileId>' */
-export const compassProfilesPath = (schoolId: string | null | undefined, suffix = '') =>
-  schoolId ? `/school/${schoolId}/compass-profiles${suffix}` : `/compass-profiles${suffix}`
-
 /**
  * The prefilled snapshot a new profile starts with (blueprint A1: AUTO from the student record,
  * the school, and the signed-in clinician). Every value stays editable on the form.
