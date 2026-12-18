@@ -29,20 +29,20 @@ const CreateScreeningModal = ({ isOpen, onClose }: CreateScreeningModalProps) =>
 
         <div className='mt-6'>
           <Card
-            className='cursor-pointer hover:shadow-md transition-shadow'
+            className='transition-shadow cursor-pointer hover:shadow-md'
             onClick={handleCreateScreening}>
             <CardHeader className='text-center'>
-              <div className='mx-auto mb-4 w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center'>
+              <div className='flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-purple-100 rounded-lg'>
                 <Mic className='w-6 h-6 text-purple-600' />
               </div>
               <CardTitle>Speech Screening</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className='text-center text-gray-600 mb-4'>
+              <p className='mb-4 text-center text-gray-600'>
                 Conduct individual speech and language screening for articulation, language, voice,
                 and fluency assessment.
               </p>
-              <Button className='w-full' onClick={handleCreateScreening}>
+              <Button className='w-full'>
                 <User className='w-4 h-4 mr-2' />
                 Create Speech Screening
               </Button>
