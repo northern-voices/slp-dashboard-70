@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { MoreHorizontal } from 'lucide-react'
 import { parseDateSafely } from '@/utils/dateUtils'
+import { paths } from '@/lib/paths'
 
 interface StudentPageMonthlyMeetingsTableProps {
   studentId?: string
@@ -52,11 +53,7 @@ const StudentPageMonthlyMeetingsTable = ({ studentId }: StudentPageMonthlyMeetin
   }
 
   const handleEditMeeting = (meeting: MonthlyMeeting) => {
-    if (currentSchool?.id) {
-      navigate(`/school/${currentSchool.id}/monthly-meetings/edit/${meeting.id}`)
-    } else {
-      navigate(`/monthly-meetings/edit/${meeting.id}`)
-    }
+    navigate(paths.speech.meetingEdit(currentSchool?.id, meeting.id))
   }
 
   return (
