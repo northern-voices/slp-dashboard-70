@@ -16,6 +16,8 @@ import ScreeningDetailsModal from '@/components/students/screening-history/Scree
 import { format, subMonths } from 'date-fns'
 import { parseDateSafely } from '@/utils/dateUtils'
 import { ProgramBadge, ResultBadge } from '@/components/caseload/CaseloadBadges'
+import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
+import { paths } from '@/lib/paths'
 
 const SpeechScreeningContent = () => {
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null)
@@ -26,8 +28,14 @@ const SpeechScreeningContent = () => {
   }>()
   const navigate = useNavigate()
   const { toast } = useToast()
+  const { currentSchool } = useCurrentSchool()
 
   useRedirectOnSchoolChange('/screenings')
+
+  // Submit and Cancel both go back to where the screening was started from
+  const exitPath = studentId
+    ? paths.studentProfile(currentSchool?.id, studentId)
+    : paths.speech.screenings(currentSchool?.id)
 
   // Use React Query hook to fetch student
   const { data: student = null, isLoading: loading } = useStudent(studentId)
@@ -37,12 +45,7 @@ const SpeechScreeningContent = () => {
       description: 'Speech screening has been recorded successfully.',
     })
 
-    // Navigate back to appropriate page
-    if (studentId) {
-      navigate(`/students/${studentId}`)
-    } else {
-      navigate('/screenings')
-    }
+    navigate(exitPath)
   }
 
   const { data: studentScreenings = [] } = useSpeechScreeningsByStudent(
@@ -55,11 +58,7 @@ const SpeechScreeningContent = () => {
     : false
 
   const handleCancel = () => {
-    if (studentId) {
-      navigate(`/students/${studentId}`)
-    } else {
-      navigate('/screenings')
-    }
+    navigate(exitPath)
   }
 
   if (loading) {
