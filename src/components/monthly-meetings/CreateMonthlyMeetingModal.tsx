@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Calendar } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
+import { paths } from '@/lib/paths'
 
 interface CreateMonthlyMeetingModalProps {
   isOpen: boolean
@@ -17,12 +18,8 @@ const CreateMonthlyMeetingModal = ({ isOpen, onClose }: CreateMonthlyMeetingModa
 
   const handleCreateMeeting = () => {
     onClose()
-    // Navigate to the create form with school context if available
-    if (currentSchool?.id) {
-      navigate(`/school/${currentSchool.id}/monthly-meetings/create`)
-    } else {
-      navigate('/monthly-meetings/create')
-    }
+
+    navigate(paths.speech.meetingCreate(currentSchool?.id))
   }
 
   return (
