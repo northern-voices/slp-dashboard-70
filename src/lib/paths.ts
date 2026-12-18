@@ -18,6 +18,9 @@ export const paths = {
     screenings: (schoolId: SchoolId) => schoolPath(schoolId, '/screenings'),
     caseload: (schoolId: SchoolId) => schoolPath(schoolId, '/caseload'),
     meetings: (schoolId: SchoolId) => schoolPath(schoolId, '/monthly-meetings'),
+    meetingCreate: (schoolId: SchoolId) => schoolPath(schoolId, '/monthly-meetings/create'),
+    meetingEdit: (schoolId: SchoolId, meetingId: string) =>
+      schoolPath(schoolId, `/monthly-meetings/edit/${meetingId}`),
   },
 
   hearing: {
