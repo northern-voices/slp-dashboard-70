@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
 import { useRedirectOnSchoolChange } from '@/hooks/use-redirect-on-school-change'
 import CompassProfileBuilder from '@/components/features/compass/CompassProfileBuilder'
-import { compassProfilesPath } from '@/components/features/compass/compassFormUtils'
+import { paths } from '@/lib/paths'
 
 const CompassProfile = () => {
   const navigate = useNavigate()
@@ -31,7 +31,7 @@ const CompassProfile = () => {
 
       <CompassProfileBuilder
         profileId={profileId}
-        onDeleted={() => navigate(compassProfilesPath(currentSchool?.id), { replace: true })}
+        onDeleted={() => navigate(paths.compass.profiles(currentSchool?.id), { replace: true })}
       />
     </main>
   )
