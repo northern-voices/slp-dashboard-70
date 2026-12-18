@@ -100,7 +100,7 @@ const FileDropZone = ({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={cn(
-          'flex min-h-40 w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-6 py-10 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-muted/50',
+          'flex min-h-48 w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-6 py-12 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-muted/50',
           isDraggingOver && 'border-primary bg-primary/5 text-foreground'
         )}>
         <span className='pointer-events-none flex flex-col items-center gap-2'>
