@@ -42,7 +42,7 @@ const FileDropZone = ({
   const [isDraggingOver, setIsDraggingOver] = useState(false)
 
   const { toast } = useToast()
-  const fileInputReft = useRef<HTMLInputElement>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleIncomingFiles = (incomingFiles: File[]) => {
     const acceptedFiles = incomingFiles.filter(file => isAcceptedFile(file, accept))
@@ -62,4 +62,63 @@ const FileDropZone = ({
     const filesToSend = multiple ? acceptedFiles : acceptedFiles.slice(0, 1)
     onFilesSelected(filesToSend)
   }
+
+  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const pickedFiles = Array.from(event.target.files ?? [])
+    handleIncomingFiles(pickedFiles)
+
+    event.target.value = ''
+  }
+
+  const handleDragOver = (event: React.DragEvent<HTMLButtonElement>) => {
+    event.preventDefault()
+    setIsDraggingOver(true)
+  }
+
+  const handleDragLeave = () => {
+    setIsDraggingOver(false)
+  }
+
+  const handleDrop = (event: React.DragEvent<HTMLButtonElement>) => {
+    event.preventDefault()
+    setIsDraggingOver(false)
+
+    const droppedFiles = Array.from(event.dataTransfer.files)
+    handleIncomingFiles(droppedFiles)
+  }
+
+  const promptText = multiple
+    ? 'Drag files here or click to browse'
+    : 'Drag a file here or click to browse'
+
+  return (
+    <>
+      <button
+        type='button'
+        onClick={() => fileInputRef.current?.click()}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+        className={cn(
+          'flex w-full flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed px-4 py-6 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-muted/50',
+          isDraggingOver && 'border-primary bg-primary/5 text-foreground'
+        )}>
+        <span className='pointer-events-none flex flex-col items-center gap-1'>
+          <Upload className='h-5 w-5' />
+          <span>{promptText}</span>
+        </span>
+      </button>
+
+      <input
+        ref={fileInputRef}
+        type='file'
+        multiple={multiple}
+        accept={accept}
+        className='hidden'
+        onChange={handleInputChange}
+      />
+    </>
+  )
 }
+
+export default FileDropZone
