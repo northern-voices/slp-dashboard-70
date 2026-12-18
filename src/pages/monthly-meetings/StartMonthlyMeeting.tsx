@@ -10,6 +10,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
 import { useToast } from '@/hooks/use-toast'
 import { useCreateMonthlyMeeting } from '@/hooks/monthly-meetings/use-monthly-meetings-mutations'
+import { paths } from '@/lib/paths'
 
 const MEETING_TYPE_OPTIONS = [
   { value: 'progress_checkin', label: 'Progress Check-in' },
@@ -49,9 +50,7 @@ const StartMonthlyMeeting = () => {
   const [meetingTitle, setMeetingTitle] = useState(() => buildDefaultTitle(typeFromList))
   const [meetingDate, setMeetingDate] = useState(getTodayDateString)
 
-  const meetingsListPath = currentSchool?.id
-    ? `/school/${currentSchool.id}/monthly-meetings`
-    : '/monthly-meetings'
+  const meetingsListPath = paths.speech.meetings(currentSchool?.id)
 
   const handleTypeChange = (newType: string) => {
     // Only replace the title if it's still the default, so a custom title isn't lost
@@ -82,7 +81,7 @@ const StartMonthlyMeeting = () => {
         onSuccess: meeting => {
           // replace: Back from the Edit page goes to the list, not back here,
           // so the same meeting can't be started twice by accident
-          navigate(`/school/${currentSchool.id}/monthly-meetings/edit/${meeting.id}`, {
+          navigate(paths.speech.meetingEdit(currentSchool.id, meeting.id), {
             replace: true,
           })
         },
