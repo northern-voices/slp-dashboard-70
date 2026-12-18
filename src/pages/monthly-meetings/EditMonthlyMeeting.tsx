@@ -36,6 +36,7 @@ import { useOnlineStatus } from '@/hooks/use-online-status'
 import SaveStatusIndicator from '@/components/monthly-meetings/SaveStatusIndicator'
 import MeetingStatusBadge from '@/components/monthly-meetings/MeetingStatusBadge'
 import { useSetMeetingStatus } from '@/hooks/monthly-meetings/use-monthly-meetings-mutations'
+import { paths } from '@/lib/paths'
 
 interface MeetingFormData {
   meeting_title: string
@@ -212,9 +213,7 @@ const EditMonthlyMeetingContent = () => {
     }
   }
 
-  const meetingsListPath = currentSchool?.id
-    ? `/school/${currentSchool.id}/monthly-meetings`
-    : '/monthly-meetings'
+  const meetingsListPath = paths.speech.meetings(currentSchool?.id)
 
   const goToMeetingsList = () => {
     saveFieldsNow()
