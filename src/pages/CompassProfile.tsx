@@ -12,7 +12,7 @@ const CompassProfile = () => {
   const { currentSchool } = useCurrentSchool()
 
   // Switching schools while a profile is open goes to the new school's list
-  useRedirectOnSchoolChange('/compass-profiles')
+  useRedirectOnSchoolChange(paths.compass.profiles)
 
   if (!profileId) return null
 
