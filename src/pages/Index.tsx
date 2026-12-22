@@ -20,7 +20,6 @@ import DashboardSkeleton from '@/components/skeletons/DashboardSkeleton'
 import EditPrimarySLPModal from '@/components/dashboard/EditPrimarySLPModal'
 import { getCurrentAcademicYear, getRecentAcademicYears } from '@/lib/academicYear'
 // import DashboardStats from '@/components/DashboardStats'
-// import QuickActions from '@/components/QuickActions'
 // import RecentActivity from '@/components/RecentActivity'
 
 const DashboardContent = () => {
@@ -406,8 +405,7 @@ const DashboardContent = () => {
           onEditActivity={handleEditActivity}
         />
 
-        {/* <QuickActions />
-                <DashboardStats />
+        {/* <DashboardStats />
                 <RecentActivity /> */}
       </div>
 
