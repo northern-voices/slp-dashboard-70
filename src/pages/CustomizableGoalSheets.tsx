@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
 import { useCustomizableGoalSheetsBySchool } from '@/hooks/goalSheets/use-customizable-goal-sheets'
 import CustomizableGoalSheetsListContent from '@/components/features/goalSheets/CustomizableGoalSheetsListContent'
+import { paths } from '@/lib/paths'
 
 const CustomizableGoalSheets = () => {
   const navigate = useNavigate()
@@ -11,10 +12,7 @@ const CustomizableGoalSheets = () => {
   const { data: sheets = [], isLoading } = useCustomizableGoalSheetsBySchool(currentSchool?.id)
 
   const handleCreateNew = () => {
-    const path = currentSchool
-      ? `/school/${currentSchool.id}/speech-screening-reports/customizable-goal-sheets/new`
-      : '/speech-screening-reports/customizable-goal-sheets/new'
-    navigate(path)
+    navigate(paths.reports.customGoalSheetsCreate(currentSchool?.id))
   }
 
   return (
