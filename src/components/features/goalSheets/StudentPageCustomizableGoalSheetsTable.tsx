@@ -5,6 +5,7 @@ import { Plus } from 'lucide-react'
 import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
 import { useCustomizableGoalSheetsByStudent } from '@/hooks/goalSheets/use-customizable-goal-sheets'
 import CustomizableGoalSheetsListContent from './CustomizableGoalSheetsListContent'
+import { paths } from '@/lib/paths'
 
 interface StudentPageCustomizableGoalSheetsTableProps {
   studentId?: string
@@ -18,11 +19,7 @@ const StudentPageCustomizableGoalSheetsTable = ({
   const { data: sheets = [], isLoading } = useCustomizableGoalSheetsByStudent(studentId)
 
   const handleCreateNew = () => {
-    const path = currentSchool
-      ? `/school/${currentSchool.id}/speech-screening-reports/customizable-goal-sheets/new?studentId=${studentId}`
-      : `/speech-screening-reports/customizable-goal-sheets/new?studentId=${studentId}`
-
-    navigate(path)
+    navigate(paths.reports.customGoalSheetsCreate(currentSchool?.id, studentId))
   }
 
   return (
@@ -38,7 +35,11 @@ const StudentPageCustomizableGoalSheetsTable = ({
         </div>
       </CardHeader>
       <CardContent>
-        <CustomizableGoalSheetsListContent sheets={sheets} isLoading={isLoading} hideStudentColumn />
+        <CustomizableGoalSheetsListContent
+          sheets={sheets}
+          isLoading={isLoading}
+          hideStudentColumn
+        />
       </CardContent>
     </Card>
   )
