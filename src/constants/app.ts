@@ -1,15 +1,7 @@
 export const APP_NAME = 'Speech Screening System'
 export const APP_VERSION = '1.0.0'
 
-export const ROUTES = {
-  HOME: '/',
-  STUDENTS: '/students',
-  STUDENT_DETAIL: '/students/:studentId',
-  REPORTS: '/speech-screening-reports',
-  MANAGEMENT: '/management',
-} as const
-
-export const SCHOOL_FREE_ROUTES = ['/profile', '/notifications', ROUTES.MANAGEMENT] as const
+export const SCHOOL_FREE_ROUTES = ['/profile', '/notifications', '/management'] as const
 
 export const USER_ROLES = {
   SLP: 'slp',
