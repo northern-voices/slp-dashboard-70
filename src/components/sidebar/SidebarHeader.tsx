@@ -2,12 +2,12 @@ import { SidebarHeader as SidebarHeaderComponent } from '@/components/ui/sidebar
 import { useLocation } from 'react-router-dom'
 import SchoolSelector from '@/components/SchoolSelector'
 import { useOrganization } from '@/contexts/OrganizationContext'
-import { SCHOOL_FREE_ROUTES } from '@/constants/app'
+import { isSchoolFreePath } from '@/constants/app'
 
 const SidebarHeader = () => {
   const location = useLocation()
   const { currentOrganization } = useOrganization()
-  const isSchoolFreeRoute = SCHOOL_FREE_ROUTES.some(route => location.pathname.includes(route))
+  const isSchoolFreeRoute = isSchoolFreePath(location.pathname)
 
   return (
     <SidebarHeaderComponent className='px-6 py-5 bg-white border-b border-gray-50'>
