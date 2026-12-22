@@ -33,6 +33,7 @@ import { useEmailSuggestions } from '@/hooks/useEmailSuggestions'
 import ReportPasswordInput from './shared/ReportPasswordInput'
 import { useDefaultReportPassword } from '@/hooks/useDefaultReportPassword'
 import { getAcademicYearOptions } from '@/lib/academicYear'
+import { paths } from '@/lib/paths'
 
 const reportSchema = z.object({
   reportType: z.string().min(1, 'Please select a report type'),
@@ -170,7 +171,7 @@ const SchoolWideGoalSheetsForm = () => {
     setIsSuccessModalOpen(false)
     setModalType('success')
     setModalMessage('')
-    navigate(`/school/${currentSchool.id}/speech-screening-reports/school-wide-goal-sheets`)
+    navigate(paths.reports.schoolWideGoalSheet(currentSchool?.id))
   }
 
   const handleStayOnPage = () => {
