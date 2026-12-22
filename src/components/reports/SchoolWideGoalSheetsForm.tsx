@@ -171,7 +171,7 @@ const SchoolWideGoalSheetsForm = () => {
     setIsSuccessModalOpen(false)
     setModalType('success')
     setModalMessage('')
-    navigate(paths.reports.schoolWideGoalSheet(currentSchool?.id))
+    navigate(paths.reports.hub(currentSchool?.id))
   }
 
   const handleStayOnPage = () => {
