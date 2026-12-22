@@ -32,6 +32,7 @@ import { useEmailSuggestions } from '@/hooks/useEmailSuggestions'
 import ReportPasswordInput from './shared/ReportPasswordInput'
 import { useDefaultReportPassword } from '@/hooks/useDefaultReportPassword'
 import { parseDateSafely } from '@/utils/dateUtils'
+import { paths } from '@/lib/paths'
 
 const SpeechStudentReports = () => {
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null)
@@ -137,7 +138,7 @@ const SpeechStudentReports = () => {
     setIsSuccessModalOpen(false)
     setModalType('success')
     setModalMessage('')
-    navigate(`/school/${currentSchool.id}/speech-screening-reports`)
+    navigate(paths.reports.hub(currentSchool?.id))
   }
 
   const handleStayOnPage = () => {
