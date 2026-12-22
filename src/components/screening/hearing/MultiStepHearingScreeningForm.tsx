@@ -166,10 +166,6 @@ const MultiStepHearingScreeningForm = ({
           </div>
 
           <div className='flex space-x-3'>
-            {/* // TODO: Fix draft functionality */}
-            {/* <Button type='button' variant='secondary' onClick={handleSaveDraft}>
-              Save Draft
-            </Button> */}
             <Button
               type='submit'
               disabled={!canSubmit}
