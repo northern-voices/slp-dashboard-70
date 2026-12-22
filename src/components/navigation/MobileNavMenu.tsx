@@ -7,7 +7,7 @@ import { useOrganization } from '@/contexts/OrganizationContext'
 import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
 import SchoolSelector from '@/components/SchoolSelector'
 import { getNavigationGroups } from '@/components/sidebar/sidebarNavigationData'
-import { SCHOOL_FREE_ROUTES } from '@/constants/app'
+import { isSchoolFreePath } from '@/constants/app'
 import { SLPProfile } from '@/types/database'
 import { UserRole } from '@/types/database'
 import MobileNavGroup from './MobileNavGroup'
@@ -40,7 +40,7 @@ const MobileNavMenu = ({
   const { logout } = useAuth()
   const { currentOrganization } = useOrganization()
   const { currentSchool } = useCurrentSchool()
-  const isSchoolFreeRoute = SCHOOL_FREE_ROUTES.some(route => location.pathname.includes(route))
+  const isSchoolFreeRoute = isSchoolFreePath(location.pathname)
   const navigationGroups = getNavigationGroups(
     location,
     userRole,
