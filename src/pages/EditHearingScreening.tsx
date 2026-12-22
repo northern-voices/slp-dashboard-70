@@ -76,7 +76,7 @@ const EditHearingScreeningContent = () => {
   const updateHearingScreening = useUpdateHearingScreening()
   const queryClient = useQueryClient()
 
-  useRedirectOnSchoolChange(paths.speech.screenings)
+  useRedirectOnSchoolChange(paths.hearing.screenings)
 
   const form = useForm<HearingEditFormValues>({
     defaultValues: {
