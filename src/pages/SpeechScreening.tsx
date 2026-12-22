@@ -143,7 +143,7 @@ const SpeechScreeningContent = () => {
           <Breadcrumb></Breadcrumb>
         </div>
 
-        {/* Title and View Drafts Button */}
+        {/* Title */}
         <div className='flex items-start justify-between'>
           <div className='space-y-1'>
             <h1 className='text-2xl font-semibold text-gray-900'>Speech Screening</h1>
@@ -155,16 +155,6 @@ const SpeechScreeningContent = () => {
               <p className='text-gray-600'>Creating new speech screening</p>
             )}
           </div>
-
-          {/* //TODO: Work on view drafts functionality */}
-          {/* <Button
-                  variant='outline'
-                  size='sm'
-                  onClick={handleViewDrafts}
-                  className='flex items-center gap-2 text-gray-700 hover:text-gray-900 hover:bg-gray-50'>
-                  <FileText className='w-4 h-4' />
-                  View Drafts
-                </Button> */}
         </div>
       </div>
 
