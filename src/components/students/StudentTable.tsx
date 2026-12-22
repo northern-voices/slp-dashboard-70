@@ -59,6 +59,7 @@ import { matchesDateRangeFilter } from '@/lib/screeningDateRangeFilter'
 import { withDuplicateLabels, formatScreeningInfo } from '@/lib/student-duplicate-label'
 import ExistingStudentMatches from '@/components/screening/ExistingStudentMatches'
 import type { LastScreeningInfo } from '@/api/students'
+import { paths } from '@/lib/paths'
 
 interface StudentTableProps {
   selectedSchool?: School | null
@@ -431,20 +432,12 @@ const StudentTable: React.FC<StudentTableProps> = ({ selectedSchool }) => {
   }, [searchTerm, gradeFilter, dateRangeFilter, programFilter])
 
   const handleRowClick = (studentId: string) => {
-    if (activeSchool) {
-      navigate(`/school/${activeSchool.id}/students/${studentId}`)
-    } else {
-      navigate(`/students/${studentId}`)
-    }
+    navigate(paths.studentProfile(activeSchool?.id, studentId))
   }
 
   const handleViewClick = (e: React.MouseEvent, studentId: string) => {
     e.stopPropagation()
-    if (activeSchool) {
-      navigate(`/school/${activeSchool.id}/students/${studentId}`)
-    } else {
-      navigate(`/students/${studentId}`)
-    }
+    navigate(paths.studentProfile(activeSchool?.id, studentId))
   }
 
   const checkForMatchesAndProceed = async (data: NewStudentFormData) => {
