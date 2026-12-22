@@ -24,6 +24,7 @@ import TransferHistorySection from './TransferHistorySection'
 import { getCurrentAcademicYear, getAcademicYearRange } from '@/lib/academicYear'
 import { useStudentNameMatches } from '@/hooks/students'
 import { withDuplicateLabels } from '@/lib/student-duplicate-label'
+import { paths } from '@/lib/paths'
 
 interface StudentInfoHeaderProps {
   student?: Student | null
@@ -320,11 +321,7 @@ const StudentInfoHeader = ({ student, onEdit, isLoading = false }: StudentInfoHe
               onResume={() => handleResume(localStudent)}
               onPause={() => handlePause(localStudent)}
               onCreateGoalSheet={() => {
-                const path = currentSchool
-                  ? `/school/${currentSchool.id}/speech-screening-reports/customizable-goal-sheets/new?studentId=${localStudent.id}`
-                  : `/speech-screening-reports/customizable-goal-sheets/new?studentId=${localStudent.id}`
-
-                navigate(path)
+                navigate(paths.reports.customGoalSheetsCreate(currentSchool?.id, localStudent.id))
               }}
             />
 
