@@ -29,7 +29,7 @@ const RescreeningContent = () => {
   const { userProfile } = useOrganization()
   const { currentSchool } = useCurrentSchool()
 
-  useRedirectOnSchoolChange('/screenings')
+  useRedirectOnSchoolChange(paths.speech.screenings)
 
   // Submit and Cancel both go back to where the rescreening was started from
   const exitPath = studentId
@@ -64,7 +64,7 @@ const RescreeningContent = () => {
 
   if (loading) {
     return (
-      <div className='flex justify-center items-center h-64'>
+      <div className='flex items-center justify-center h-64'>
         <LoadingSpinner size='lg' />
       </div>
     )
@@ -75,7 +75,7 @@ const RescreeningContent = () => {
     const programStatus = selectedStudent?.program_status || student?.program_status
 
     return (
-      <div className='mt-4 p-4 bg-amber-50 border border-amber-200 rounded-lg'>
+      <div className='p-4 mt-4 border rounded-lg bg-amber-50 border-amber-200'>
         <div className='flex items-center justify-between mb-3'>
           <div className='flex items-center gap-2'>
             <ClipboardList className='w-4 h-4 text-amber-600' />
@@ -86,7 +86,7 @@ const RescreeningContent = () => {
               variant='outline'
               size='sm'
               onClick={() => setShowDetailsModal(true)}
-              className='text-amber-700 border-amber-300 hover:bg-amber-100 text-sm'>
+              className='text-sm text-amber-700 border-amber-300 hover:bg-amber-100'>
               <FileText className='w-3 h-3 mr-1' />
               View Full Details
             </Button>
@@ -94,9 +94,9 @@ const RescreeningContent = () => {
         </div>
 
         {latestScreening ? (
-          <div className='grid grid-cols-2 md:grid-cols-5 gap-3 text-sm'>
+          <div className='grid grid-cols-2 gap-3 text-sm md:grid-cols-5'>
             <div>
-              <p className='text-xs text-amber-600 font-medium'>Program Status</p>
+              <p className='text-xs font-medium text-amber-600'>Program Status</p>
               <Badge
                 className={`text-xs mt-0.5 ${
                   programStatus === 'qualified'
@@ -113,17 +113,17 @@ const RescreeningContent = () => {
               </Badge>
             </div>
             <div>
-              <p className='text-xs text-amber-600 font-medium'>Date</p>
+              <p className='text-xs font-medium text-amber-600'>Date</p>
               <p className='text-amber-900'>
                 {format(parseDateSafely(latestScreening.created_at), 'MMM d, yyyy')}
               </p>
             </div>
             <div>
-              <p className='text-xs text-amber-600 font-medium'>Type</p>
-              <p className='text-amber-900 capitalize'>{latestScreening.screening_type || '-'}</p>
+              <p className='text-xs font-medium text-amber-600'>Type</p>
+              <p className='capitalize text-amber-900'>{latestScreening.screening_type || '-'}</p>
             </div>
             <div>
-              <p className='text-xs text-amber-600 font-medium'>Result</p>
+              <p className='text-xs font-medium text-amber-600'>Result</p>
               <Badge className='bg-amber-100 text-amber-800 text-xs mt-0.5'>
                 {latestScreening.result
                   ?.replace(/_/g, ' ')
@@ -131,7 +131,7 @@ const RescreeningContent = () => {
               </Badge>
             </div>
             <div>
-              <p className='text-xs text-amber-600 font-medium'>Screener</p>
+              <p className='text-xs font-medium text-amber-600'>Screener</p>
               <p className='text-amber-900'>{latestScreening.screener || '-'}</p>
             </div>
           </div>
@@ -150,7 +150,7 @@ const RescreeningContent = () => {
             variant='ghost'
             size='sm'
             onClick={handleCancel}
-            className='text-gray-600 hover:text-gray-900 hover:bg-gray-100 px-2'>
+            className='px-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100'>
             <ChevronLeft className='w-4 h-4 mr-1' />
             Back
           </Button>
@@ -171,7 +171,7 @@ const RescreeningContent = () => {
         </div>
       </div>
 
-      <div className='bg-white rounded-lg border border-gray-200 shadow-sm'>
+      <div className='bg-white border border-gray-200 rounded-lg shadow-sm'>
         <div className='p-6'>
           <MultiStepSpeechScreeningForm
             onSubmit={handleSubmit}
