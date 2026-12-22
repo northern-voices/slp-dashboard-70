@@ -23,7 +23,7 @@ const StudentProfileContent = () => {
   const { currentSchool } = useCurrentSchool()
   const { toast } = useToast()
 
-  useRedirectOnSchoolChange('/students')
+  useRedirectOnSchoolChange(paths.students)
 
   // Check if we came from screenings
   const fromScreenings = location.state?.from === 'screenings'
