@@ -23,6 +23,7 @@ import {
 import LoadingSpinner from '@/components/common/LoadingSpinner'
 import CustomizableGoalSheetPage from './CustomizableGoalSheetPage'
 import { exportCustomizableGoalSheetPdf } from '@/lib/exportCustomizableGoalSheetPdf'
+import { paths } from '@/lib/paths'
 
 interface CustomizableGoalSheetBuilderProps {
   sheetId: string
@@ -80,10 +81,7 @@ const CustomizableGoalSheetBuilder = ({ sheetId }: CustomizableGoalSheetBuilderP
     if (!sheet) return
     deleteGoalSheet.mutate(sheet.id, {
       onSuccess: () => {
-        const path = currentSchool
-          ? `/school/${currentSchool.id}/speech-screening-reports/customizable-goal-sheets`
-          : '/speech-screening-reports/customizable-goal-sheets'
-        navigate(path)
+        navigate(paths.reports.customGoalSheets(currentSchool?.id))
       },
     })
   }
