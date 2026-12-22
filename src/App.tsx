@@ -42,7 +42,6 @@ import HearingScreening from './pages/HearingScreening'
 import HearingScreenings from './pages/HearingScreenings'
 import EditScreening from './pages/EditScreening'
 import EditHearingScreening from './pages/EditHearingScreening'
-import Drafts from './pages/Drafts'
 import Logout from './components/auth/Logout'
 import MonthlyMeetings from './pages/monthly-meetings/MonthlyMeetings'
 import StartMonthlyMeeting from './pages/monthly-meetings/StartMonthlyMeeting'
@@ -628,16 +627,6 @@ const App = () => (
                     element={
                       <SchoolRouter>
                         <EditMonthlyMeeting />
-                      </SchoolRouter>
-                    }
-                  />
-
-                  {/* Drafts */}
-                  <Route
-                    path='/school/:schoolId/drafts'
-                    element={
-                      <SchoolRouter>
-                        <Drafts />
                       </SchoolRouter>
                     }
                   />
