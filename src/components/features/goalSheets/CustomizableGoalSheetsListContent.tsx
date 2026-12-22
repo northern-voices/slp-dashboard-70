@@ -31,6 +31,7 @@ import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
 import { useDeleteCustomizableGoalSheet } from '@/hooks/goalSheets/use-customizable-goal-sheets-mutations'
 import { exportCustomizableGoalSheetPdf } from '@/lib/exportCustomizableGoalSheetPdf'
 import type { CustomizableGoalSheetWithPages } from '@/types/database'
+import { paths } from '@/lib/paths'
 
 interface CustomizableGoalSheetsListContentProps {
   sheets: CustomizableGoalSheetWithPages[]
@@ -60,10 +61,7 @@ const CustomizableGoalSheetsListContent = ({
   const [sheetToDelete, setSheetToDelete] = useState<CustomizableGoalSheetWithPages | null>(null)
 
   const handleOpen = (sheet: CustomizableGoalSheetWithPages) => {
-    const path = currentSchool
-      ? `/school/${currentSchool.id}/speech-screening-reports/customizable-goal-sheets/${sheet.id}`
-      : `/speech-screening-reports/customizable-goal-sheets/${sheet.id}`
-    navigate(path)
+    navigate(paths.reports.customGoalSheetDetail(currentSchool?.id, sheet.id))
   }
 
   const handleExportPdf = (sheet: CustomizableGoalSheetWithPages) => {
@@ -89,7 +87,9 @@ const CustomizableGoalSheetsListContent = ({
 
   if (sheets.length === 0) {
     return (
-      <div className='py-8 text-sm text-center text-gray-500'>No customizable goal sheets found.</div>
+      <div className='py-8 text-sm text-center text-gray-500'>
+        No customizable goal sheets found.
+      </div>
     )
   }
   return (
