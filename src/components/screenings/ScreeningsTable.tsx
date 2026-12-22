@@ -584,15 +584,9 @@ const ScreeningsTable = ({
       return
     }
 
-    if (currentSchool?.id) {
-      navigate(`/school/${currentSchool.id}/students/${student.id}`, {
-        state: { from: 'screenings' },
-      })
-    } else {
-      navigate(`/students/${student.id}`, {
-        state: { from: 'screenings' },
-      })
-    }
+    navigate(paths.studentProfile(currentSchool?.id, student.id), {
+      state: { from: 'screenings' },
+    })
   }
 
   const handleAddConsent = (screening: Screening) => {
