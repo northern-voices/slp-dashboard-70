@@ -27,6 +27,7 @@ import {
 import EmailCaseloadReportModal from './EmailCaseloadReportModal'
 import { withDuplicateLabels, formatScreeningInfo } from '@/lib/student-duplicate-label'
 import { useLastScreeningInfoForStudents } from '@/hooks/students/use-students'
+import { paths } from '@/lib/paths'
 
 interface CaseloadTableProps {
   students: Student[]
@@ -48,12 +49,8 @@ const CaseloadTable = ({ students, isLoading, schoolId }: CaseloadTableProps) =>
 
   const navigate = useNavigate()
 
-  const handleNavigate = (path: string) => {
-    if (schoolId) {
-      navigate(`/school/${schoolId}/students/${path}`)
-    } else {
-      navigate(`/students/${path}`)
-    }
+  const handleNavigate = (studentId: string) => {
+    navigate(paths.studentProfile(schoolId, studentId))
   }
 
   const labeledStudents = withDuplicateLabels(students)
