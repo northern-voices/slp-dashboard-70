@@ -4,7 +4,7 @@ import { useOrganization } from '@/contexts/OrganizationContext'
 import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
 import { useLocalStorage } from '@/hooks/useLocalStorage'
 import { getNavigationGroups } from './sidebar/sidebarNavigationData'
-import { SCHOOL_FREE_ROUTES } from '@/constants/app'
+import { isSchoolFreePath } from '@/constants/app'
 
 interface SchoolRouterProps {
   children: React.ReactNode
@@ -20,7 +20,7 @@ const SchoolRouter: React.FC<SchoolRouterProps> = ({ children }) => {
     null
   )
 
-  const isSchoolFreeRoute = SCHOOL_FREE_ROUTES.some(route => location.pathname.includes(route))
+  const isSchoolFreeRoute = isSchoolFreePath(location.pathname)
 
   useEffect(() => {
     if (isLoading || isSchoolFreeRoute || availableSchools.length === 0) return
@@ -96,7 +96,7 @@ const SchoolRouter: React.FC<SchoolRouterProps> = ({ children }) => {
             </p>
             <button
               onClick={() => refreshData()}
-              className='rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700'>
+              className='px-4 py-2 text-sm font-medium text-white bg-gray-900 rounded-md hover:bg-gray-700'>
               Try Again
             </button>
           </div>
