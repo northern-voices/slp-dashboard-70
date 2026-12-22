@@ -216,11 +216,6 @@ const MultiStepSpeechScreeningForm = ({
     }
   }
 
-  const handleSaveDraft = () => {
-    console.log('Saving draft...', form.getValues())
-    // TODO: Implement draft saving functionality
-  }
-
   const handleStudentSelect = (student: Student | null) => {
     setSelectedStudent(student)
     onStudentSelect?.(student)
@@ -712,11 +707,6 @@ const MultiStepSpeechScreeningForm = ({
           </div>
 
           <div className='flex space-x-3'>
-            {/* // TODO: Fix draft functionality */}
-            {/* <Button type='button' variant='secondary' onClick={handleSaveDraft}>
-              Save Draft
-            </Button> */}
-
             {currentStep === 1 ? (
               // Step 1: Show Submit if absent or no consent, Next if not
               isAbsent || isNoConsent || isComplexNeeds || isUnableToScreen ? (
