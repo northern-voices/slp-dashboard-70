@@ -356,7 +356,7 @@ const StudentInfoHeader = ({ student, onEdit, isLoading = false }: StudentInfoHe
           student={localStudent}
           open={isTransferDialogOpen}
           onOpenChange={setIsTransferDialogOpen}
-          onSuccess={() => navigate('/students')}
+          onSuccess={() => navigate(paths.students(currentSchool?.id))}
         />
 
         <PauseConfirmDialog
