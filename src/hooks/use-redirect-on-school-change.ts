@@ -2,16 +2,18 @@ import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
 
-export const useRedirectOnSchoolChange = (redirectTo: string) => {
+type SchoolPathBuilder = (schoolId: string | null | undefined) => string
+
+export const useRedirectOnSchoolChange = (buildRedirectPath: SchoolPathBuilder) => {
   const { currentSchool } = useCurrentSchool()
   const navigate = useNavigate()
   const prevSchoolRef = useRef(currentSchool?.id)
 
   useEffect(() => {
     if (prevSchoolRef.current !== undefined && prevSchoolRef.current !== currentSchool?.id) {
-      navigate(redirectTo)
+      navigate(buildRedirectPath(currentSchool?.id))
     }
 
     prevSchoolRef.current = currentSchool?.id
-  }, [currentSchool?.id, navigate, redirectTo])
+  }, [currentSchool?.id, navigate, buildRedirectPath])
 }
