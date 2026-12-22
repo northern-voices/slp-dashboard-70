@@ -16,6 +16,7 @@ import { useOrganization } from '@/contexts/OrganizationContext'
 import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { School } from '@/types/database'
+import { paths } from '@/lib/paths'
 
 const SchoolSelector = () => {
   const [open, setOpen] = React.useState(false)
@@ -34,11 +35,13 @@ const SchoolSelector = () => {
     if (currentPath.startsWith('/school/')) {
       newPath = currentPath.replace(/^\/school\/[^/]+/, `/school/${school.id}`)
 
-      if (newPath.includes('/speech-screening-reports')) {
-        newPath = `/school/${school.id}/speech-screening-reports`
+      const newReportsHub = paths.reports.hub(school.id)
+
+      if (newPath.startsWith(newReportsHub)) {
+        newPath = newReportsHub
       }
     } else {
-      newPath = `/school/${school.id}`
+      newPath = paths.dashboard(school.id)
     }
 
     navigate(newPath, { replace: true })
