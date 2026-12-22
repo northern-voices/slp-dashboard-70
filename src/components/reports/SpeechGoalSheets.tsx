@@ -151,7 +151,7 @@ const SpeechGoalSheets = () => {
 
   const handleGoBackToReports = () => {
     setIsSuccessModalOpen(false)
-    navigate(paths.reports.goalSheets(currentSchool?.id))
+    navigate(paths.reports.hub(currentSchool?.id))
   }
 
   const handleStayOnPage = () => {
