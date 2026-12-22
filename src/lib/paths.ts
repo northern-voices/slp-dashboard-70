@@ -1,6 +1,8 @@
 type SchoolId = string | null | undefined
 type OptionalId = string | null | undefined
 
+const REPORTS_BASE = '/speech-screening-reports'
+
 const schoolPath = (schoolId: SchoolId, subPath = ''): string => {
   if (!schoolId) {
     return subPath || '/'
@@ -23,7 +25,6 @@ export const paths = {
   studentProfile: (schoolId: SchoolId, studentId: string) =>
     schoolPath(schoolId, `/students/${studentId}`),
   consent: (schoolId: SchoolId) => schoolPath(schoolId, '/consent'),
-  reports: (schoolId: SchoolId) => schoolPath(schoolId, '/speech-screening-reports'),
 
   speech: {
     screenings: (schoolId: SchoolId) => schoolPath(schoolId, '/screenings'),
@@ -51,5 +52,31 @@ export const paths = {
     profileCreate: (schoolId: SchoolId) => schoolPath(schoolId, '/compass-profiles/new'),
     profileDetail: (schoolId: SchoolId, profileId: string) =>
       schoolPath(schoolId, `/compass-profiles/${profileId}`),
+  },
+
+  reports: {
+    hub: (schoolId: SchoolId) => schoolPath(schoolId, REPORTS_BASE),
+    speech: (schoolId: SchoolId) => schoolPath(schoolId, `${REPORTS_BASE}/speech`),
+    hearing: (schoolId: SchoolId) => schoolPath(schoolId, `${REPORTS_BASE}/hearing`),
+    schoolWideSpeech: (schoolId: SchoolId) =>
+      schoolPath(schoolId, `${REPORTS_BASE}/school-wide-speech`),
+    schoolWideHearing: (schoolId: SchoolId) =>
+      schoolPath(schoolId, `${REPORTS_BASE}/school-wide-hearing`),
+    goalSheets: (schoolId: SchoolId) => schoolPath(schoolId, `${REPORTS_BASE}/goal-sheets`),
+    schoolWideGoalSheet: (schoolId: SchoolId) =>
+      schoolPath(schoolId, `${REPORTS_BASE}/school-wide-goal-sheets`),
+    customGoalSheets: (schoolId: SchoolId) =>
+      schoolPath(schoolId, `${REPORTS_BASE}/customizable-goal-sheets`),
+    customGoalSheetsCreate: (schoolId: SchoolId, studentId?: OptionalId) => {
+      const createPath = schoolPath(schoolId, `${REPORTS_BASE}/customizable-goal-sheets/new`)
+
+      if (!studentId) {
+        return createPath
+      }
+
+      return `${createPath}?studentId=${studentId}`
+    },
+    customGoalSheetDetail: (schoolId: SchoolId, sheetId: string) =>
+      schoolPath(schoolId, `${REPORTS_BASE}/customizable-goal-sheets/${sheetId}`),
   },
 }
