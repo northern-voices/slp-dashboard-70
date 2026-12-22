@@ -26,7 +26,7 @@ const HearingScreeningContent = () => {
   const { currentSchool } = useCurrentSchool()
   const { user } = useAuth()
 
-  useRedirectOnSchoolChange('/screenings/hearing')
+  useRedirectOnSchoolChange(paths.hearing.screenings)
 
   const exitPath = studentId
     ? paths.studentProfile(currentSchool?.id, studentId)
