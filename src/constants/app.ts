@@ -3,6 +3,10 @@ export const APP_VERSION = '1.0.0'
 
 export const SCHOOL_FREE_ROUTES = ['/profile', '/notifications', '/management'] as const
 
+export const isSchoolFreePath = (pathname: string): boolean => {
+  return SCHOOL_FREE_ROUTES.some(route => pathname === route || pathname.startsWith(`${route}/`))
+}
+
 export const USER_ROLES = {
   SLP: 'slp',
   ADMIN: 'admin',
