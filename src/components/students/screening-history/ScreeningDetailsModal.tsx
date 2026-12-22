@@ -23,6 +23,7 @@ import { Screening } from '@/types/database'
 import { useUpdateSpeechScreening } from '@/hooks/screenings/use-screening-mutations'
 import { schoolGradesApi, type SchoolGrade } from '@/api/schoolGrades'
 import { studentsApi } from '@/api/students'
+import { paths } from '@/lib/paths'
 
 interface ScreeningDetailsModalProps {
   isOpen: boolean
@@ -230,14 +231,10 @@ const ScreeningDetailsModal = ({ isOpen, onClose, screening }: ScreeningDetailsM
   }
 
   const handleEditScreening = () => {
-    const basePath = currentSchool?.id ? `/school/${currentSchool.id}` : ''
+    const isHearingScreening = currentScreening.source_table === 'hearing'
+    const editPaths = isHearingScreening ? paths.hearing : paths.speech
 
-    if (screening?.source_table === 'hearing') {
-      navigate(`${basePath}/edit-hearing-screening/${screening.id}`)
-    } else {
-      navigate(`${basePath}/edit-screening/${screening.id}`)
-    }
-
+    navigate(editPaths.screeningEdit(currentSchool?.id, currentScreening.id))
     onClose()
   }
 
