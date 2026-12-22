@@ -27,7 +27,7 @@ import ReportSendModal from '@/components/reports/shared/ReportSendModal'
 import { useEmailSuggestions } from '@/hooks/useEmailSuggestions'
 import ReportPasswordInput from '@/components/reports/shared/ReportPasswordInput'
 import { useDefaultReportPassword } from '@/hooks/useDefaultReportPassword'
-import { remove } from 'jszip'
+import { paths } from '@/lib/paths'
 
 const HEARING_REPORT_OPTIONS = [
   {
@@ -109,7 +109,7 @@ const HearingStudentReports = () => {
 
   const handleGoBackToReports = () => {
     setIsSuccessModalOpen(false)
-    navigate(`/school/${currentSchool.id}/speech-screening-reports/hearing`)
+    navigate(paths.reports.hearing(currentSchool?.id))
   }
 
   const handleStayOnPage = () => {
