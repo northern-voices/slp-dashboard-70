@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { User, Settings as SettingsIcon, /* HandHeart, */ Menu, Building2 } from 'lucide-react'
 import {
@@ -10,12 +10,8 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { SidebarTrigger } from '@/components/ui/sidebar'
-import SpeechScreeningModal from '@/components/screening/speech/SpeechScreeningModal'
-import HearingScreeningModal from '@/components/screening/hearing/HearingScreeningModal'
 import MobileNavMenu from '@/components/navigation/MobileNavMenu'
 import NotificationDropdown from '@/components/notifications/NotificationDropdown'
-import { ScreeningFormData } from '@/types/screening'
-import { useToast } from '@/hooks/use-toast'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useOrganization } from '@/contexts/OrganizationContext'
 import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
@@ -36,10 +32,7 @@ const Header = ({
   className,
   userProfile,
 }: HeaderProps) => {
-  const [showSpeechScreeningModal, setShowSpeechScreeningModal] = useState(false)
-  const [showHearingScreeningModal, setShowHearingScreeningModal] = useState(false)
   const [showMobileNav, setShowMobileNav] = useState(false)
-  const { toast } = useToast()
   const navigate = useNavigate()
   const location = useLocation()
   const { userProfile: orgUserProfile, isLoading } = useOrganization()
@@ -72,28 +65,6 @@ const Header = ({
       default:
         return 'Speech-Language Pathologist'
     }
-  }
-
-  const handleSpeechScreeningSubmit = (screeningData: ScreeningFormData) => {
-    console.log('Speech screening submitted:', screeningData)
-    toast({
-      title: 'Speech Screening completed',
-      description: screeningData.student_info
-        ? `New student ${screeningData.student_info.first_name} ${screeningData.student_info.last_name} and screening have been recorded.`
-        : 'Speech screening has been recorded successfully.',
-    })
-    setShowSpeechScreeningModal(false)
-  }
-
-  const handleHearingScreeningSubmit = (screeningData: ScreeningFormData) => {
-    console.log('Hearing screening submitted:', screeningData)
-    toast({
-      title: 'Hearing Screening completed',
-      description: screeningData.student_info
-        ? `New student ${screeningData.student_info.first_name} ${screeningData.student_info.last_name} and screening have been recorded.`
-        : 'Hearing screening has been recorded successfully.',
-    })
-    setShowHearingScreeningModal(false)
   }
 
   // const handleSubmitTicketClick = () => {
@@ -233,21 +204,6 @@ const Header = ({
         userRole={userRole}
         userName={userName}
         userProfile={userProfile}
-      />
-
-      {/* Modals */}
-      <SpeechScreeningModal
-        isOpen={showSpeechScreeningModal}
-        onClose={() => setShowSpeechScreeningModal(false)}
-        onSubmit={handleSpeechScreeningSubmit}
-        title='New Speech Screening'
-      />
-
-      <HearingScreeningModal
-        isOpen={showHearingScreeningModal}
-        onClose={() => setShowHearingScreeningModal(false)}
-        onSubmit={handleHearingScreeningSubmit}
-        title='New Hearing Screening'
       />
     </>
   )
