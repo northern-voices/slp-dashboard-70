@@ -43,6 +43,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Loader2 } from 'lucide-react'
+import { paths } from '@/lib/paths'
 
 interface HearingScreeningsTableProps {
   searchTerm: string
@@ -515,15 +516,9 @@ const HearingScreeningsTable = ({
     }
 
     // Navigate using student.id (UUID)
-    if (currentSchool?.id) {
-      navigate(`/school/${currentSchool.id}/students/${student.id}`, {
-        state: { from: 'hearing-screenings' },
-      })
-    } else {
-      navigate(`/students/${student.id}`, {
-        state: { from: 'hearing-screenings' },
-      })
-    }
+    navigate(paths.studentProfile(currentSchool?.id, student.id), {
+      state: { from: 'hearing-screenings' },
+    })
   }
 
   const handleDeleteClick = (screening: Screening) => {
