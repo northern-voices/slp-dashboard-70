@@ -16,6 +16,7 @@ import { SpeechScreeningFormValues } from '@/types/screening-form'
 import { Screening, ProgramStatus, ServiceStatus } from '@/types/database'
 import { format } from 'date-fns'
 import { getCurrentAcademicYear } from '@/lib/academicYear'
+import { paths } from '@/lib/paths'
 
 export const useEditScreening = () => {
   const { screeningId } = useParams<{ screeningId: string }>()
@@ -40,7 +41,7 @@ export const useEditScreening = () => {
   const updateStudent = useUpdateStudent()
   const queryClient = useQueryClient()
 
-  useRedirectOnSchoolChange('/screenings')
+  useRedirectOnSchoolChange(paths.speech.screenings)
 
   const form = useForm<SpeechScreeningFormValues>({
     mode: 'onChange',
@@ -275,7 +276,9 @@ export const useEditScreening = () => {
   const handlePrevious = () => setCurrentStep(step => Math.max(step - 1, 1))
 
   const canProceedToNext = () => {
-    return Boolean(firstName.trim() && lastName.trim() && selectedGrade && form.watch('academic_year'))
+    return Boolean(
+      firstName.trim() && lastName.trim() && selectedGrade && form.watch('academic_year')
+    )
   }
 
   const handleSave = async () => {
