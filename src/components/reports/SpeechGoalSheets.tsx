@@ -31,6 +31,7 @@ import ReportPasswordInput from '@/components/reports/shared/ReportPasswordInput
 import { useDefaultReportPassword } from '@/hooks/useDefaultReportPassword'
 import { parseDateSafely } from '@/utils/dateUtils'
 import { useCustomizableGoalSheetsByStudent } from '@/hooks/goalSheets/use-customizable-goal-sheets'
+import { paths } from '@/lib/paths'
 
 type GoalSheetLevel = 1 | 2 | 'both'
 
@@ -40,7 +41,9 @@ const SpeechGoalSheets = () => {
     SPEECH_GOAL_SHEET_OPTIONS[0].value,
   ])
   const [selectedScreening, setSelectedScreening] = useState<Screening | null>(null)
-  const [selectedCustomizableGoalSheetId, setSelectedCustomizableGoalSheetId] = useState<string | null>(null)
+  const [selectedCustomizableGoalSheetId, setSelectedCustomizableGoalSheetId] = useState<
+    string | null
+  >(null)
   const [selectedLevel, setSelectedLevel] = useState<GoalSheetLevel | null>(null)
   const [recipientEmails, setRecipientEmails] = useState<string[]>([])
   const [isEmailLoading, setIsEmailLoading] = useState(false)
@@ -57,7 +60,9 @@ const SpeechGoalSheets = () => {
   const navigate = useNavigate()
   const { currentSchool } = useCurrentSchool()
   const { user } = useAuth()
-  const { data: customizableGoalSheets = [] } = useCustomizableGoalSheetsByStudent(selectedStudent?.id)
+  const { data: customizableGoalSheets = [] } = useCustomizableGoalSheetsByStudent(
+    selectedStudent?.id
+  )
 
   useEffect(() => {
     if (user?.email) setRecipientEmails([user.email])
@@ -146,7 +151,7 @@ const SpeechGoalSheets = () => {
 
   const handleGoBackToReports = () => {
     setIsSuccessModalOpen(false)
-    navigate(`/school/${currentSchool.id}/speech-screening-reports/goal-sheets`)
+    navigate(paths.reports.goalSheets(currentSchool?.id))
   }
 
   const handleStayOnPage = () => {
@@ -336,7 +341,8 @@ const SpeechGoalSheets = () => {
                 isEmailLoading ||
                 (selectedReports.includes('initial-goal-sheet') &&
                   (!selectedScreening || selectedLevel === null)) ||
-                (selectedReports.includes('customizable-goal-sheet') && !selectedCustomizableGoalSheetId)
+                (selectedReports.includes('customizable-goal-sheet') &&
+                  !selectedCustomizableGoalSheetId)
               }>
               <Send className='w-4 h-4 mr-2' />
               {isEmailLoading ? 'Sending...' : 'Send Reports'}
