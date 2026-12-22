@@ -81,9 +81,9 @@ export const getNavigationGroups = (
     },
     {
       title: 'Reports',
-      url: paths.reports(schoolId),
+      url: paths.reports.hub(schoolId),
       icon: BarChart3,
-      isActive: isWithinSection(paths.reports(schoolId)),
+      isActive: isWithinSection(paths.reports.hub(schoolId)),
       skeleton: ReportsSkeleton,
     },
     // {
