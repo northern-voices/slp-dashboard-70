@@ -55,6 +55,7 @@ import PauseConfirmDialog from '@/components/students/PauseConfirmDialog'
 import { usePauseStudent } from '@/hooks/students/use-pause-student'
 import { withDuplicateLabels } from '@/lib/student-duplicate-label'
 import GraduateConfirmDialog from './GraduateConfirmDialog'
+import { paths } from '@/lib/paths'
 
 interface ScreeningsTableProps {
   searchTerm: string
@@ -566,11 +567,7 @@ const ScreeningsTable = ({
   }
 
   const handleCreateCustomizableGoalSheet = (screening: Screening) => {
-    const path = currentSchool
-      ? `/school/${currentSchool.id}/speech-screening-reports/customizable-goal-sheets/new?studentId=${screening.student_id}`
-      : `/speech-screening-reports/customizable-goal-sheets/new?studentId=${screening.student_id}`
-
-    navigate(path)
+    navigate(paths.reports.customGoalSheetsCreate(currentSchool?.id, screening.student_id))
   }
 
   const handleViewStudent = (screening: Screening) => {
