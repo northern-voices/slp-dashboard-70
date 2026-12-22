@@ -109,7 +109,7 @@ const HearingStudentReports = () => {
 
   const handleGoBackToReports = () => {
     setIsSuccessModalOpen(false)
-    navigate(paths.reports.hearing(currentSchool?.id))
+    navigate(paths.reports.hub(currentSchool?.id))
   }
 
   const handleStayOnPage = () => {
