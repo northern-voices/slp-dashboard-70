@@ -2,8 +2,11 @@ import { User, Ear, Building2, Target, ChevronRight, ClipboardEdit } from 'lucid
 import { useNavigate } from 'react-router-dom'
 import { ElementType } from 'react'
 import { useOrganization } from '@/contexts/OrganizationContext'
+import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
+import { paths } from '@/lib/paths'
 
 type ColorKey = 'purple' | 'blue' | 'orange'
+type ReportRouteBuilder = (schoolId: string | null | undefined) => string
 
 const colorStyles: Record<
   ColorKey,
@@ -45,20 +48,20 @@ const colorStyles: Record<
 const sections: {
   label: string
   color: ColorKey
-  individual: { description: string; route: string; Icon: ElementType }
-  schoolWide: { description: string; route: string }
+  individual: { description: string; route: ReportRouteBuilder; Icon: ElementType }
+  schoolWide: { description: string; route: ReportRouteBuilder }
 }[] = [
   {
     label: 'Speech Reports',
     color: 'purple',
     individual: {
       description: 'Generate a speech screening report for a specific student',
-      route: 'speech',
+      route: paths.reports.speech,
       Icon: User,
     },
     schoolWide: {
       description: 'Aggregate speech screening results across all students',
-      route: 'school-wide-speech',
+      route: paths.reports.schoolWideSpeech,
     },
   },
   {
@@ -66,12 +69,12 @@ const sections: {
     color: 'blue',
     individual: {
       description: 'Generate a hearing screening report for a specific student',
-      route: 'hearing',
+      route: paths.reports.hearing,
       Icon: Ear,
     },
     schoolWide: {
       description: 'Aggregate hearing screening results across all students',
-      route: 'school-wide-hearing',
+      route: paths.reports.schoolWideHearing,
     },
   },
   {
@@ -79,12 +82,12 @@ const sections: {
     color: 'orange',
     individual: {
       description: 'Print or export goal sheets for a specific student',
-      route: 'goal-sheets',
+      route: paths.reports.goalSheets,
       Icon: Target,
     },
     schoolWide: {
       description: 'Export combined goal sheets for all students',
-      route: 'school-wide-goal-sheets',
+      route: paths.reports.schoolWideGoalSheet,
     },
   },
   {
@@ -92,12 +95,12 @@ const sections: {
     color: 'orange',
     individual: {
       description: 'Start a new free-form goal sheet for a student',
-      route: 'customizable-goal-sheets/new',
+      route: paths.reports.customGoalSheetsCreate,
       Icon: ClipboardEdit,
     },
     schoolWide: {
       description: 'Browse and manage saved customizable goal sheets',
-      route: 'customizable-goal-sheets',
+      route: paths.reports.customGoalSheets,
     },
   },
 ]
@@ -105,6 +108,7 @@ const sections: {
 const ReportsPageContent = () => {
   const navigate = useNavigate()
   const { userProfile } = useOrganization()
+  const { currentSchool } = useCurrentSchool()
 
   const isHearingTechnician = userProfile?.role === 'hearing_technician'
   const isSlp = userProfile?.role === 'slp'
@@ -139,7 +143,7 @@ const ReportsPageContent = () => {
                   {/* Individual Card */}
                   <button
                     type='button'
-                    onClick={() => navigate(individual.route)}
+                    onClick={() => navigate(individual.route(currentSchool?.id))}
                     className='text-left bg-white border border-gray-100 shadow-sm rounded-xl p-5 hover:shadow-md hover:border-gray-200 transition-all group'>
                     <div className='flex items-start gap-4'>
                       <div
@@ -164,7 +168,7 @@ const ReportsPageContent = () => {
                   {/* School-wide Card */}
                   <button
                     type='button'
-                    onClick={() => navigate(schoolWide.route)}
+                    onClick={() => navigate(schoolWide.route(currentSchool?.id))}
                     className='text-left bg-white border border-gray-100 shadow-sm rounded-xl p-5 hover:shadow-md hover:border-gray-200 transition-all group'>
                     <div className='flex items-start gap-4'>
                       <div
