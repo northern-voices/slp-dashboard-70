@@ -10,6 +10,7 @@ import { User, FileText, X, Edit2, Save, XCircle } from 'lucide-react'
 import { format } from 'date-fns'
 import { Screening } from '@/types/database'
 import { useStudentByStudentId } from '@/hooks/students'
+import { paths } from '@/lib/paths'
 
 interface HearingScreeningDetailsModalProps {
   isOpen: boolean
@@ -95,8 +96,8 @@ const HearingScreeningDetailsModal = ({
 
   const handleEditScreening = () => {
     if (!currentScreening) return
-    const basePath = currentSchool?.id ? `/school/${currentSchool.id}` : ''
-    navigate(`${basePath}/edit-hearing-screening/${currentScreening.id}`)
+
+    navigate(paths.hearing.screeningEdit(currentSchool?.id, currentScreening.id))
     onClose()
   }
 
