@@ -35,6 +35,7 @@ import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
 import { useUpdateStudent } from '@/hooks/students/use-students-mutations'
 import { schoolGradesApi, type SchoolGrade } from '@/api/schoolGrades'
 import { studentsApi } from '@/api/students'
+import { paths } from '@/lib/paths'
 
 interface HearingEditFormValues {
   right_vol: string
@@ -75,7 +76,7 @@ const EditHearingScreeningContent = () => {
   const updateHearingScreening = useUpdateHearingScreening()
   const queryClient = useQueryClient()
 
-  useRedirectOnSchoolChange('/screenings')
+  useRedirectOnSchoolChange(paths.speech.screenings)
 
   const form = useForm<HearingEditFormValues>({
     defaultValues: {
