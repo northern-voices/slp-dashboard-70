@@ -30,7 +30,7 @@ const SpeechScreeningContent = () => {
   const { toast } = useToast()
   const { currentSchool } = useCurrentSchool()
 
-  useRedirectOnSchoolChange('/screenings')
+  useRedirectOnSchoolChange(paths.speech.screenings)
 
   // Submit and Cancel both go back to where the screening was started from
   const exitPath = studentId
