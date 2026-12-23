@@ -3,7 +3,7 @@ import { Toaster } from '@/components/ui/toaster'
 import { Toaster as SonnerToaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { AuthProvider, useAuth } from '@/contexts/AuthContext'
 import { OrganizationProvider } from '@/contexts/OrganizationContext'
 import ProtectedRoute from '@/components/auth/ProtectedRoute'
@@ -174,12 +174,6 @@ const App = () => (
 
                 {/* Logout Route */}
                 <Route path='/logout' element={<Logout />} />
-
-                {/* Redirect /reports to /speech-screening-reports */}
-                <Route
-                  path='/reports'
-                  element={<Navigate to='/speech-screening-reports' replace />}
-                />
 
                 {/* Protected Routes - All share the DashboardLayout */}
                 <Route
@@ -529,14 +523,28 @@ const App = () => (
                     element={<SchoolRouter>{null}</SchoolRouter>}
                   />
 
-                  <Route path='/caseload' element={<SchoolRouter>{null}</SchoolRouter>} />
+                  <Route path='/speech/caseload' element={<SchoolRouter>{null}</SchoolRouter>} />
 
                   <Route
-                    path='/school/:schoolId/caseload'
+                    path='/school/:schoolId/speech/caseload'
                     element={
                       <SchoolRouter>
                         <Caseload />
                       </SchoolRouter>
+                    }
+                  />
+
+                  {/* Old Caseload URLs, kept so bookmarks and shared links still work */}
+                  <Route
+                    path='/caseload'
+                    element={
+                      <RedirectWithParams to={params => paths.speech.caseload(params.schoolId)} />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/caseload'
+                    element={
+                      <RedirectWithParams to={params => paths.speech.caseload(params.schoolId)} />
                     }
                   />
 
@@ -659,29 +667,20 @@ const App = () => (
                   />
 
                   {/* Reports */}
+                  <Route path='/reports' element={<SchoolRouter>{null}</SchoolRouter>} />
                   <Route
-                    path='/speech-screening-reports'
+                    path='/reports/school-wide-speech'
                     element={<SchoolRouter>{null}</SchoolRouter>}
                   />
                   <Route
-                    path='/speech-screening-reports/school-wide-speech'
+                    path='/reports/school-wide-hearing'
                     element={<SchoolRouter>{null}</SchoolRouter>}
                   />
-                  <Route
-                    path='/speech-screening-reports/school-wide-hearing'
-                    element={<SchoolRouter>{null}</SchoolRouter>}
-                  />
-                  <Route
-                    path='/speech-screening-reports/speech'
-                    element={<SchoolRouter>{null}</SchoolRouter>}
-                  />
-                  <Route
-                    path='/speech-screening-reports/hearing'
-                    element={<SchoolRouter>{null}</SchoolRouter>}
-                  />
+                  <Route path='/reports/speech' element={<SchoolRouter>{null}</SchoolRouter>} />
+                  <Route path='/reports/hearing' element={<SchoolRouter>{null}</SchoolRouter>} />
 
                   <Route
-                    path='/school/:schoolId/speech-screening-reports'
+                    path='/school/:schoolId/reports'
                     element={
                       <SchoolRouter>
                         <Reports />
@@ -689,7 +688,7 @@ const App = () => (
                     }
                   />
                   <Route
-                    path='/school/:schoolId/speech-screening-reports/school-wide-speech'
+                    path='/school/:schoolId/reports/school-wide-speech'
                     element={
                       <SchoolRouter>
                         <RoleGuard allowedRoles={['admin', 'super_admin', 'slp']}>
@@ -700,11 +699,11 @@ const App = () => (
                   />
 
                   <Route
-                    path='/speech-screening-reports/goal-sheets'
+                    path='/reports/goal-sheets'
                     element={<SchoolRouter>{null}</SchoolRouter>}
                   />
                   <Route
-                    path='/school/:schoolId/speech-screening-reports/goal-sheets'
+                    path='/school/:schoolId/reports/goal-sheets'
                     element={
                       <SchoolRouter>
                         <RoleGuard allowedRoles={['admin', 'super_admin', 'slp']}>
@@ -715,11 +714,11 @@ const App = () => (
                   />
 
                   <Route
-                    path='/speech-screening-reports/school-wide-goal-sheets'
+                    path='/reports/school-wide-goal-sheets'
                     element={<SchoolRouter>{null}</SchoolRouter>}
                   />
                   <Route
-                    path='/school/:schoolId/speech-screening-reports/school-wide-goal-sheets'
+                    path='/school/:schoolId/reports/school-wide-goal-sheets'
                     element={
                       <SchoolRouter>
                         <RoleGuard allowedRoles={['admin', 'super_admin', 'slp']}>
@@ -730,11 +729,11 @@ const App = () => (
                   />
 
                   <Route
-                    path='/speech-screening-reports/customizable-goal-sheets/new'
+                    path='/reports/customizable-goal-sheets/new'
                     element={<SchoolRouter>{null}</SchoolRouter>}
                   />
                   <Route
-                    path='/school/:schoolId/speech-screening-reports/customizable-goal-sheets/new'
+                    path='/school/:schoolId/reports/customizable-goal-sheets/new'
                     element={
                       <SchoolRouter>
                         <RoleGuard allowedRoles={['admin', 'super_admin', 'slp']}>
@@ -745,11 +744,11 @@ const App = () => (
                   />
 
                   <Route
-                    path='/speech-screening-reports/customizable-goal-sheets/:sheetId'
+                    path='/reports/customizable-goal-sheets/:sheetId'
                     element={<SchoolRouter>{null}</SchoolRouter>}
                   />
                   <Route
-                    path='/school/:schoolId/speech-screening-reports/customizable-goal-sheets/:sheetId'
+                    path='/school/:schoolId/reports/customizable-goal-sheets/:sheetId'
                     element={
                       <SchoolRouter>
                         <RoleGuard allowedRoles={['admin', 'super_admin', 'slp']}>
@@ -760,11 +759,11 @@ const App = () => (
                   />
 
                   <Route
-                    path='/speech-screening-reports/customizable-goal-sheets'
+                    path='/reports/customizable-goal-sheets'
                     element={<SchoolRouter>{null}</SchoolRouter>}
                   />
                   <Route
-                    path='/school/:schoolId/speech-screening-reports/customizable-goal-sheets'
+                    path='/school/:schoolId/reports/customizable-goal-sheets'
                     element={
                       <SchoolRouter>
                         <RoleGuard allowedRoles={['admin', 'super_admin', 'slp']}>
@@ -775,7 +774,7 @@ const App = () => (
                   />
 
                   <Route
-                    path='/school/:schoolId/speech-screening-reports/school-wide-hearing'
+                    path='/school/:schoolId/reports/school-wide-hearing'
                     element={
                       <SchoolRouter>
                         <RoleGuard allowedRoles={['admin', 'super_admin', 'hearing_technician']}>
@@ -785,7 +784,7 @@ const App = () => (
                     }
                   />
                   <Route
-                    path='/school/:schoolId/speech-screening-reports/speech'
+                    path='/school/:schoolId/reports/speech'
                     element={
                       <SchoolRouter>
                         <RoleGuard allowedRoles={['admin', 'super_admin', 'slp']}>
@@ -795,7 +794,7 @@ const App = () => (
                     }
                   />
                   <Route
-                    path='/school/:schoolId/speech-screening-reports/hearing'
+                    path='/school/:schoolId/reports/hearing'
                     element={
                       <SchoolRouter>
                         <RoleGuard allowedRoles={['admin', 'super_admin', 'hearing_technician']}>
@@ -805,19 +804,173 @@ const App = () => (
                     }
                   />
 
-                  {/* Monthly Meetings */}
-                  <Route path='/monthly-meetings' element={<SchoolRouter>{null}</SchoolRouter>} />
+                  {/* Old Reports URLs (/speech-screening-reports), kept so bookmarks and shared links still work */}
                   <Route
-                    path='/monthly-meetings/create'
+                    path='/speech-screening-reports'
+                    element={
+                      <RedirectWithParams to={params => paths.reports.hub(params.schoolId)} />
+                    }
+                  />
+                  <Route
+                    path='/speech-screening-reports/speech'
+                    element={
+                      <RedirectWithParams to={params => paths.reports.speech(params.schoolId)} />
+                    }
+                  />
+                  <Route
+                    path='/speech-screening-reports/hearing'
+                    element={
+                      <RedirectWithParams to={params => paths.reports.hearing(params.schoolId)} />
+                    }
+                  />
+                  <Route
+                    path='/speech-screening-reports/school-wide-speech'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.reports.schoolWideSpeech(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/speech-screening-reports/school-wide-hearing'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.reports.schoolWideHearing(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/speech-screening-reports/goal-sheets'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.reports.goalSheets(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/speech-screening-reports/school-wide-goal-sheets'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.reports.schoolWideGoalSheet(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/speech-screening-reports/customizable-goal-sheets'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.reports.customGoalSheets(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/speech-screening-reports/customizable-goal-sheets/new'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.reports.customGoalSheetsCreate(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/speech-screening-reports/customizable-goal-sheets/:sheetId'
+                    element={
+                      <RedirectWithParams
+                        to={params =>
+                          paths.reports.customGoalSheetDetail(params.schoolId, params.sheetId)
+                        }
+                      />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/speech-screening-reports'
+                    element={
+                      <RedirectWithParams to={params => paths.reports.hub(params.schoolId)} />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/speech-screening-reports/speech'
+                    element={
+                      <RedirectWithParams to={params => paths.reports.speech(params.schoolId)} />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/speech-screening-reports/hearing'
+                    element={
+                      <RedirectWithParams to={params => paths.reports.hearing(params.schoolId)} />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/speech-screening-reports/school-wide-speech'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.reports.schoolWideSpeech(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/speech-screening-reports/school-wide-hearing'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.reports.schoolWideHearing(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/speech-screening-reports/goal-sheets'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.reports.goalSheets(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/speech-screening-reports/school-wide-goal-sheets'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.reports.schoolWideGoalSheet(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/speech-screening-reports/customizable-goal-sheets'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.reports.customGoalSheets(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/speech-screening-reports/customizable-goal-sheets/new'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.reports.customGoalSheetsCreate(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/speech-screening-reports/customizable-goal-sheets/:sheetId'
+                    element={
+                      <RedirectWithParams
+                        to={params =>
+                          paths.reports.customGoalSheetDetail(params.schoolId, params.sheetId)
+                        }
+                      />
+                    }
+                  />
+
+                  {/* Monthly Meetings */}
+                  <Route path='/speech/meetings' element={<SchoolRouter>{null}</SchoolRouter>} />
+                  <Route
+                    path='/speech/meetings/new'
                     element={<SchoolRouter>{null}</SchoolRouter>}
                   />
                   <Route
-                    path='/monthly-meetings/edit/:meetingId'
+                    path='/speech/meetings/:meetingId/edit'
                     element={<SchoolRouter>{null}</SchoolRouter>}
                   />
 
                   <Route
-                    path='/school/:schoolId/monthly-meetings'
+                    path='/school/:schoolId/speech/meetings'
                     element={
                       <SchoolRouter>
                         <MonthlyMeetings />
@@ -825,7 +978,7 @@ const App = () => (
                     }
                   />
                   <Route
-                    path='/school/:schoolId/monthly-meetings/create'
+                    path='/school/:schoolId/speech/meetings/new'
                     element={
                       <SchoolRouter>
                         <StartMonthlyMeeting />
@@ -833,11 +986,57 @@ const App = () => (
                     }
                   />
                   <Route
-                    path='/school/:schoolId/monthly-meetings/edit/:meetingId'
+                    path='/school/:schoolId/speech/meetings/:meetingId/edit'
                     element={
                       <SchoolRouter>
                         <EditMonthlyMeeting />
                       </SchoolRouter>
+                    }
+                  />
+
+                  {/* Old Meetings URLs, kept so bookmarks and shared links still work */}
+                  <Route
+                    path='/monthly-meetings'
+                    element={
+                      <RedirectWithParams to={params => paths.speech.meetings(params.schoolId)} />
+                    }
+                  />
+                  <Route
+                    path='/monthly-meetings/create'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.speech.meetingCreate(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/monthly-meetings/edit/:meetingId'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.speech.meetingEdit(params.schoolId, params.meetingId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/monthly-meetings'
+                    element={
+                      <RedirectWithParams to={params => paths.speech.meetings(params.schoolId)} />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/monthly-meetings/create'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.speech.meetingCreate(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/monthly-meetings/edit/:meetingId'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.speech.meetingEdit(params.schoolId, params.meetingId)}
+                      />
                     }
                   />
 
