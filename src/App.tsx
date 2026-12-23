@@ -62,6 +62,8 @@ import CompassProfiles from './pages/CompassProfiles'
 import CompassProfileNew from './pages/CompassProfileNew'
 import CompassProfile from './pages/CompassProfile'
 import CompassAccessGuard from './components/auth/CompassAccessGuard'
+import RedirectWithParams from '@/components/RedirectWithParams'
+import { paths } from '@/lib/paths'
 
 const ClockSkewBanner = () => {
   const { clockSkewMinutes } = useAuth()
@@ -390,9 +392,9 @@ const App = () => (
                   />
 
                   {/* Compass Profiles */}
-                  <Route path='/compass-profiles' element={<SchoolRouter>{null}</SchoolRouter>} />
+                  <Route path='/compass/profiles' element={<SchoolRouter>{null}</SchoolRouter>} />
                   <Route
-                    path='/school/:schoolId/compass-profiles'
+                    path='/school/:schoolId/compass/profiles'
                     element={
                       <SchoolRouter>
                         <RoleGuard allowedRoles={['admin', 'super_admin', 'slp']}>
@@ -405,11 +407,11 @@ const App = () => (
                   />
 
                   <Route
-                    path='/compass-profiles/new'
+                    path='/compass/profiles/new'
                     element={<SchoolRouter>{null}</SchoolRouter>}
                   />
                   <Route
-                    path='/school/:schoolId/compass-profiles/new'
+                    path='/school/:schoolId/compass/profiles/new'
                     element={
                       <SchoolRouter>
                         <CompassAccessGuard>
@@ -422,11 +424,11 @@ const App = () => (
                   />
 
                   <Route
-                    path='/compass-profiles/:profileId'
+                    path='/compass/profiles/:profileId'
                     element={<SchoolRouter>{null}</SchoolRouter>}
                   />
                   <Route
-                    path='/school/:schoolId/compass-profiles/:profileId'
+                    path='/school/:schoolId/compass/profiles/:profileId'
                     element={
                       <SchoolRouter>
                         <CompassAccessGuard>
@@ -435,6 +437,55 @@ const App = () => (
                           </RoleGuard>
                         </CompassAccessGuard>
                       </SchoolRouter>
+                    }
+                  />
+
+                  <Route
+                    path='/compass-profiles'
+                    element={
+                      <RedirectWithParams to={params => paths.compass.profiles(params.schoolId)} />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/compass-profiles'
+                    element={
+                      <RedirectWithParams to={params => paths.compass.profiles(params.schoolId)} />
+                    }
+                  />
+                  <Route
+                    path='/compass-profiles/new'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.compass.profileCreate(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/compass-profiles/new'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.compass.profileCreate(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/compass-profiles/:profileId'
+                    element={
+                      <RedirectWithParams
+                        to={params =>
+                          paths.compass.profileDetail(params.schoolId, params.profileId)
+                        }
+                      />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/compass-profiles/:profileId'
+                    element={
+                      <RedirectWithParams
+                        to={params =>
+                          paths.compass.profileDetail(params.schoolId, params.profileId)
+                        }
+                      />
                     }
                   />
 
