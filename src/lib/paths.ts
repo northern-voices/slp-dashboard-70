@@ -40,11 +40,11 @@ export const paths = {
   },
 
   hearing: {
-    screenings: (schoolId: SchoolId) => schoolPath(schoolId, '/screenings/hearing'),
+    screenings: (schoolId: SchoolId) => schoolPath(schoolId, '/hearing/screenings'),
     screeningCreate: (schoolId: SchoolId, studentId?: OptionalId) =>
-      schoolPath(schoolId, withOptionalId('/screening/hearing', studentId)),
+      schoolPath(schoolId, withOptionalId('/hearing/screenings/new', studentId)),
     screeningEdit: (schoolId: SchoolId, screeningId: string) =>
-      schoolPath(schoolId, `/edit-hearing-screening/${screeningId}`),
+      schoolPath(schoolId, `/hearing/screenings/${screeningId}/edit`),
   },
 
   compass: {
