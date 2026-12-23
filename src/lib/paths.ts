@@ -27,11 +27,13 @@ export const paths = {
   consent: (schoolId: SchoolId) => schoolPath(schoolId, '/consent'),
 
   speech: {
-    screenings: (schoolId: SchoolId) => schoolPath(schoolId, '/screenings'),
+    screenings: (schoolId: SchoolId) => schoolPath(schoolId, '/speech/screenings'),
     screeningCreate: (schoolId: SchoolId, studentId?: OptionalId) =>
-      schoolPath(schoolId, withOptionalId('/screening/speech', studentId)),
+      schoolPath(schoolId, withOptionalId('/speech/screenings/new', studentId)),
     screeningEdit: (schoolId: SchoolId, screeningId: string) =>
-      schoolPath(schoolId, `/edit-screening/${screeningId}`),
+      schoolPath(schoolId, `/speech/screenings/${screeningId}/edit`),
+    rescreening: (schoolId: SchoolId, studentId?: OptionalId) =>
+      schoolPath(schoolId, withOptionalId(`/speech/rescreening`, studentId)),
     caseload: (schoolId: SchoolId) => schoolPath(schoolId, '/caseload'),
     meetings: (schoolId: SchoolId) => schoolPath(schoolId, '/monthly-meetings'),
     meetingCreate: (schoolId: SchoolId) => schoolPath(schoolId, '/monthly-meetings/create'),
