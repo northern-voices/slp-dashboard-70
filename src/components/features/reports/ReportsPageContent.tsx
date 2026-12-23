@@ -4,6 +4,7 @@ import { ElementType } from 'react'
 import { useOrganization } from '@/contexts/OrganizationContext'
 import { useCurrentSchool } from '@/hooks/school/useCurrentSchool'
 import { paths } from '@/lib/paths'
+import { canUseProgram, type ProgramKey } from '@/constants/programs'
 
 type ColorKey = 'purple' | 'blue' | 'orange'
 type ReportRouteBuilder = (schoolId: string | null | undefined) => string
@@ -47,12 +48,14 @@ const colorStyles: Record<
 
 const sections: {
   label: string
+  program: ProgramKey
   color: ColorKey
   individual: { description: string; route: ReportRouteBuilder; Icon: ElementType }
   schoolWide: { description: string; route: ReportRouteBuilder }
 }[] = [
   {
     label: 'Speech Reports',
+    program: 'speech',
     color: 'purple',
     individual: {
       description: 'Generate a speech screening report for a specific student',
@@ -66,6 +69,7 @@ const sections: {
   },
   {
     label: 'Hearing Reports',
+    program: 'hearing',
     color: 'blue',
     individual: {
       description: 'Generate a hearing screening report for a specific student',
@@ -79,6 +83,7 @@ const sections: {
   },
   {
     label: 'Goal Sheets - Following Cycles Approach',
+    program: 'speech',
     color: 'orange',
     individual: {
       description: 'Print or export goal sheets for a specific student',
@@ -92,6 +97,7 @@ const sections: {
   },
   {
     label: 'Customizable Goal Sheets',
+    program: 'speech',
     color: 'orange',
     individual: {
       description: 'Start a new free-form goal sheet for a student',
@@ -110,15 +116,9 @@ const ReportsPageContent = () => {
   const { userProfile } = useOrganization()
   const { currentSchool } = useCurrentSchool()
 
-  const isHearingTechnician = userProfile?.role === 'hearing_technician'
-  const isSlp = userProfile?.role === 'slp'
+  const userRole = userProfile?.role ?? null
 
-  const visibleSections = sections.filter(({ label }) => {
-    if (isHearingTechnician) return label === 'Hearing Reports'
-    if (isSlp) return label !== 'Hearing Reports'
-
-    return true
-  })
+  const visibleSections = sections.filter(section => canUseProgram(section.program, userRole))
 
   return (
     <div className='w-full min-h-screen overflow-hidden'>
@@ -134,7 +134,7 @@ const ReportsPageContent = () => {
                 {/* Section Header */}
                 <div className='flex items-center gap-2'>
                   <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${style.dot}`} />
-                  <h2 className='text-xs font-semibold text-gray-500 uppercase tracking-wider'>
+                  <h2 className='text-xs font-semibold tracking-wider text-gray-500 uppercase'>
                     {label}
                   </h2>
                 </div>
@@ -144,7 +144,7 @@ const ReportsPageContent = () => {
                   <button
                     type='button'
                     onClick={() => navigate(individual.route(currentSchool?.id))}
-                    className='text-left bg-white border border-gray-100 shadow-sm rounded-xl p-5 hover:shadow-md hover:border-gray-200 transition-all group'>
+                    className='p-5 text-left transition-all bg-white border border-gray-100 shadow-sm rounded-xl hover:shadow-md hover:border-gray-200 group'>
                     <div className='flex items-start gap-4'>
                       <div
                         className={`flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-lg ${style.iconBg}`}>
@@ -161,7 +161,7 @@ const ReportsPageContent = () => {
                         <p className='text-sm font-semibold text-gray-900'>{label}</p>
                         <p className='text-xs text-gray-500 mt-0.5'>{individual.description}</p>
                       </div>
-                      <ChevronRight className='w-4 h-4 text-gray-300 flex-shrink-0 mt-1 group-hover:text-gray-500 transition-colors' />
+                      <ChevronRight className='flex-shrink-0 w-4 h-4 mt-1 text-gray-300 transition-colors group-hover:text-gray-500' />
                     </div>
                   </button>
 
@@ -169,7 +169,7 @@ const ReportsPageContent = () => {
                   <button
                     type='button'
                     onClick={() => navigate(schoolWide.route(currentSchool?.id))}
-                    className='text-left bg-white border border-gray-100 shadow-sm rounded-xl p-5 hover:shadow-md hover:border-gray-200 transition-all group'>
+                    className='p-5 text-left transition-all bg-white border border-gray-100 shadow-sm rounded-xl hover:shadow-md hover:border-gray-200 group'>
                     <div className='flex items-start gap-4'>
                       <div
                         className={`flex items-center justify-center flex-shrink-0 w-10 h-10 rounded-lg ${style.schoolIconBg}`}>
@@ -187,7 +187,7 @@ const ReportsPageContent = () => {
                         <p className='text-xs text-gray-500 mt-0.5'>{schoolWide.description}</p>
                       </div>
 
-                      <ChevronRight className='w-4 h-4 text-gray-300 flex-shrink-0 mt-1 group-hover:text-gray-500 transition-colors' />
+                      <ChevronRight className='flex-shrink-0 w-4 h-4 mt-1 text-gray-300 transition-colors group-hover:text-gray-500' />
                     </div>
                   </button>
                 </div>
