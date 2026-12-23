@@ -233,14 +233,14 @@ const App = () => (
                   />
 
                   {/* Screening Routes */}
-                  <Route path='/screenings' element={<SchoolRouter>{null}</SchoolRouter>} />
-                  <Route path='/screening/speech' element={<SchoolRouter>{null}</SchoolRouter>} />
+                  <Route path='/speech/screenings' element={<SchoolRouter>{null}</SchoolRouter>} />
                   <Route
-                    path='/screening/rescreening'
+                    path='/speech/screenings/new'
                     element={<SchoolRouter>{null}</SchoolRouter>}
                   />
+                  <Route path='/speech/rescreening' element={<SchoolRouter>{null}</SchoolRouter>} />
                   <Route
-                    path='/screening/rescreening/:studentId'
+                    path='/speech/rescreening/:studentId'
                     element={<SchoolRouter>{null}</SchoolRouter>}
                   />
                   <Route path='/hearing/screenings' element={<SchoolRouter>{null}</SchoolRouter>} />
@@ -249,7 +249,7 @@ const App = () => (
                     element={<SchoolRouter>{null}</SchoolRouter>}
                   />
                   <Route
-                    path='/edit-screening/:screeningId'
+                    path='/speech/screenings/:screeningId/edit'
                     element={<SchoolRouter>{null}</SchoolRouter>}
                   />
                   <Route
@@ -258,7 +258,7 @@ const App = () => (
                   />
 
                   <Route
-                    path='/school/:schoolId/screenings'
+                    path='/school/:schoolId/speech/screenings'
                     element={
                       <SchoolRouter>
                         <RoleGuard allowedRoles={['admin', 'super_admin', 'slp']}>
@@ -268,7 +268,7 @@ const App = () => (
                     }
                   />
                   <Route
-                    path='/school/:schoolId/screening/speech'
+                    path='/school/:schoolId/speech/screenings/new'
                     element={
                       <SchoolRouter>
                         <RoleGuard allowedRoles={['admin', 'super_admin', 'slp']}>
@@ -278,7 +278,7 @@ const App = () => (
                     }
                   />
                   <Route
-                    path='/school/:schoolId/screening/speech/:studentId'
+                    path='/school/:schoolId/speech/screenings/new/:studentId'
                     element={
                       <SchoolRouter>
                         <RoleGuard allowedRoles={['admin', 'super_admin', 'slp']}>
@@ -288,7 +288,7 @@ const App = () => (
                     }
                   />
                   <Route
-                    path='/school/:schoolId/screening/rescreening'
+                    path='/school/:schoolId/speech/rescreening'
                     element={
                       <SchoolRouter>
                         <RoleGuard allowedRoles={['admin', 'super_admin', 'slp']}>
@@ -298,7 +298,7 @@ const App = () => (
                     }
                   />
                   <Route
-                    path='/school/:schoolId/screening/rescreening/:studentId'
+                    path='/school/:schoolId/speech/rescreening/:studentId'
                     element={
                       <SchoolRouter>
                         <RoleGuard allowedRoles={['admin', 'super_admin', 'slp']}>
@@ -338,7 +338,7 @@ const App = () => (
                     }
                   />
                   <Route
-                    path='/school/:schoolId/edit-screening/:screeningId'
+                    path='/school/:schoolId/speech/screenings/:screeningId/edit'
                     element={
                       <SchoolRouter>
                         <RoleGuard allowedRoles={['admin', 'super_admin', 'slp']}>
@@ -418,6 +418,98 @@ const App = () => (
                         to={params =>
                           paths.hearing.screeningEdit(params.schoolId, params.screeningId)
                         }
+                      />
+                    }
+                  />
+
+                  {/* Old Speech screening URLs, kept so bookmarks and shared links still work */}
+                  <Route
+                    path='/screenings'
+                    element={
+                      <RedirectWithParams to={params => paths.speech.screenings(params.schoolId)} />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/screenings'
+                    element={
+                      <RedirectWithParams to={params => paths.speech.screenings(params.schoolId)} />
+                    }
+                  />
+                  <Route
+                    path='/screening/speech'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.speech.screeningCreate(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/screening/speech'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.speech.screeningCreate(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/screening/speech/:studentId'
+                    element={
+                      <RedirectWithParams
+                        to={params =>
+                          paths.speech.screeningCreate(params.schoolId, params.studentId)
+                        }
+                      />
+                    }
+                  />
+                  <Route
+                    path='/edit-screening/:screeningId'
+                    element={
+                      <RedirectWithParams
+                        to={params =>
+                          paths.speech.screeningEdit(params.schoolId, params.screeningId)
+                        }
+                      />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/edit-screening/:screeningId'
+                    element={
+                      <RedirectWithParams
+                        to={params =>
+                          paths.speech.screeningEdit(params.schoolId, params.screeningId)
+                        }
+                      />
+                    }
+                  />
+                  <Route
+                    path='/screening/rescreening'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.speech.rescreening(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/screening/rescreening/:studentId'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.speech.rescreening(params.schoolId, params.studentId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/screening/rescreening'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.speech.rescreening(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/screening/rescreening/:studentId'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.speech.rescreening(params.schoolId, params.studentId)}
                       />
                     }
                   />
