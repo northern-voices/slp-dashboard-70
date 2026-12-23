@@ -243,14 +243,17 @@ const App = () => (
                     path='/screening/rescreening/:studentId'
                     element={<SchoolRouter>{null}</SchoolRouter>}
                   />
-                  <Route path='/screenings/hearing' element={<SchoolRouter>{null}</SchoolRouter>} />
-                  <Route path='/screening/hearing' element={<SchoolRouter>{null}</SchoolRouter>} />
+                  <Route path='/hearing/screenings' element={<SchoolRouter>{null}</SchoolRouter>} />
+                  <Route
+                    path='/hearing/screenings/new'
+                    element={<SchoolRouter>{null}</SchoolRouter>}
+                  />
                   <Route
                     path='/edit-screening/:screeningId'
                     element={<SchoolRouter>{null}</SchoolRouter>}
                   />
                   <Route
-                    path='/edit-hearing-screening/:screeningId'
+                    path='/hearing/screenings/:screeningId/edit'
                     element={<SchoolRouter>{null}</SchoolRouter>}
                   />
 
@@ -305,7 +308,7 @@ const App = () => (
                     }
                   />
                   <Route
-                    path='/school/:schoolId/screenings/hearing'
+                    path='/school/:schoolId/hearing/screenings'
                     element={
                       <SchoolRouter>
                         <RoleGuard allowedRoles={['admin', 'super_admin', 'hearing_technician']}>
@@ -315,7 +318,7 @@ const App = () => (
                     }
                   />
                   <Route
-                    path='/school/:schoolId/screening/hearing'
+                    path='/school/:schoolId/hearing/screenings/new'
                     element={
                       <SchoolRouter>
                         <RoleGuard allowedRoles={['admin', 'super_admin', 'hearing_technician']}>
@@ -325,7 +328,7 @@ const App = () => (
                     }
                   />
                   <Route
-                    path='/school/:schoolId/screening/hearing/:studentId'
+                    path='/school/:schoolId/hearing/screenings/new/:studentId'
                     element={
                       <SchoolRouter>
                         <RoleGuard allowedRoles={['admin', 'super_admin', 'hearing_technician']}>
@@ -345,13 +348,77 @@ const App = () => (
                     }
                   />
                   <Route
-                    path='/school/:schoolId/edit-hearing-screening/:screeningId'
+                    path='/school/:schoolId/hearing/screenings/:screeningId/edit'
                     element={
                       <SchoolRouter>
                         <RoleGuard allowedRoles={['admin', 'super_admin', 'hearing_technician']}>
                           <EditHearingScreening />
                         </RoleGuard>
                       </SchoolRouter>
+                    }
+                  />
+
+                  {/* Old Hearing URLs, kept so bookmarks and shared links still work */}
+                  <Route
+                    path='/screenings/hearing'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.hearing.screenings(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/screenings/hearing'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.hearing.screenings(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/screening/hearing'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.hearing.screeningCreate(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/screening/hearing'
+                    element={
+                      <RedirectWithParams
+                        to={params => paths.hearing.screeningCreate(params.schoolId)}
+                      />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/screening/hearing/:studentId'
+                    element={
+                      <RedirectWithParams
+                        to={params =>
+                          paths.hearing.screeningCreate(params.schoolId, params.studentId)
+                        }
+                      />
+                    }
+                  />
+                  <Route
+                    path='/edit-hearing-screening/:screeningId'
+                    element={
+                      <RedirectWithParams
+                        to={params =>
+                          paths.hearing.screeningEdit(params.schoolId, params.screeningId)
+                        }
+                      />
+                    }
+                  />
+                  <Route
+                    path='/school/:schoolId/edit-hearing-screening/:screeningId'
+                    element={
+                      <RedirectWithParams
+                        to={params =>
+                          paths.hearing.screeningEdit(params.schoolId, params.screeningId)
+                        }
+                      />
                     }
                   />
 
