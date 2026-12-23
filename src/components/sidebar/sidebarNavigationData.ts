@@ -111,7 +111,7 @@ export const getNavigationGroups = (
       title: 'Screenings',
       url: paths.speech.screenings(schoolId),
       icon: Stethoscope,
-      isActive: isCurrentPage(paths.speech.screenings(schoolId)),
+      isActive: isWithinSection(paths.speech.screenings(schoolId)),
       skeleton: ScreeningsSkeleton,
     },
     {
@@ -135,7 +135,7 @@ export const getNavigationGroups = (
       title: 'Screenings',
       url: paths.hearing.screenings(schoolId),
       icon: Ear,
-      isActive: isCurrentPage(paths.hearing.screenings(schoolId)),
+      isActive: isWithinSection(paths.hearing.screenings(schoolId)),
       skeleton: HearingScreeningsSkeleton,
     },
   ]
