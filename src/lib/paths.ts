@@ -48,10 +48,10 @@ export const paths = {
   },
 
   compass: {
-    profiles: (schoolId: SchoolId) => schoolPath(schoolId, '/compass-profiles'),
-    profileCreate: (schoolId: SchoolId) => schoolPath(schoolId, '/compass-profiles/new'),
+    profiles: (schoolId: SchoolId) => schoolPath(schoolId, '/compass/profiles'),
+    profileCreate: (schoolId: SchoolId) => schoolPath(schoolId, '/compass/profiles/new'),
     profileDetail: (schoolId: SchoolId, profileId: string) =>
-      schoolPath(schoolId, `/compass-profiles/${profileId}`),
+      schoolPath(schoolId, `/compass/profiles/${profileId}`),
   },
 
   reports: {
